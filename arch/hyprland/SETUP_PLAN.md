@@ -210,12 +210,17 @@ Two packages self-configured during install, so no manual enabling was needed: `
 
 Do this *before* the shell so that Phase 4's work is captured automatically rather than retrofitted.
 
-1. Rewrite `arch/hyprland/setup.sh` around what this machine actually needs: drop waybar/rofi/swaync/hyprshot from `hyprland-base.txt`, add `noctalia`, `wl-clipboard`, `cliphist`, and Noctalia's optdeps `ddcutil` (monitor brightness over DDC/CI) and `power-profiles-daemon`.
-2. Fix `_install_hypr_keyring`'s PAM guidance to name `/etc/pam.d/sddm`.
-3. Make `_install_hypr_config` link the new Lua tree.
-4. Leave `security.sh` alone — ufw is already enabled and AppArmor is out of scope for now.
+1. Rewrite `arch/hyprland/setup.sh` around what this machine actually is. `hyprland-base.txt` loses waybar/rofi/swaync/hyprshot/hyprpaper and gains the session and utilities actually in use; `hyprland-fonts.txt` drops `texlive-fontsextra`.
+2. Drop `_install_hypr_keyring`'s PAM instruction entirely rather than correcting it — see Phase 2, no edit is required.
+3. Make `_install_hypr_config` link the Lua tree, plus `uwsm/`, `autostart/`, and the cliphist unit.
+4. Delete the package lists nothing reads any more (`hyprland-aur.txt`, `-gnome-apps`, `-codecs`, `-cron`). An unread package list is how a repo starts lying about what it installs.
+5. Leave `security.sh` alone — ufw is already enabled and AppArmor is out of scope for now.
 
-**Acceptance:** `./arch/hyprland/install.sh` re-run on this machine is a no-op that reports everything already present.
+> **Deviation from the original plan:** `noctalia` is *not* added to the package lists here. The plan called for adding it in this phase, but that would make the acceptance test below meaningless — the script would report work to do on a machine where Noctalia is not yet installed. It is added in Phase 4, at the moment it is actually installed, so the script never describes a machine that does not exist.
+
+**Acceptance:** re-running the component reports everything already present. **Reached.** Verified by sourcing the libs and calling `install_hyprland_component` directly rather than through `install.sh`, because `install.sh` calls `sync_pacman` — a full `pacman -Syu`, which would pull a kernel and NVIDIA upgrade mid-session and is not something an idempotency check should trigger. Every package reports "nothing to do", all four config links report "already linked", sddm is already enabled, and the user services are already active.
+
+`sddm-numlock` was applied to the machine during this phase rather than left pending, so that the script and the machine actually agree — it pairs with `numlock_by_default` in `modules/input.lua`, which only covers the Hyprland session and not the login field.
 
 ### Phase 4 — The shell: Noctalia v5
 

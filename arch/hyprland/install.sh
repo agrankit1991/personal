@@ -71,4 +71,4 @@ menu_has security       && install_hyprland_security_component
 
 log_section "Done"
 log_success "Selected components installed"
-log_info "Log out and back in (or reboot) to start Hyprland via SDDM."
+log_info "Log out, then choose \"Hyprland (uwsm-managed)\" at the SDDM session selector."

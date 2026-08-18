@@ -1,10 +1,19 @@
 #!/bin/bash
-# Hyprland desktop-specific setup: compositor + Wayland utilities, SDDM,
-# fonts, the Hyprland config tree, uwsm, gnome-keyring, and the GNOME app
-# suite Hyprland doesn't bundle on its own (file manager, media players,
-# thumbnailers).
+# Hyprland desktop setup: compositor, uwsm session, secrets, clipboard, and the
+# configuration tree.
 #
 # Package lists live under arch/packages/hyprland-*.txt, not inline here.
+#
+# Two conventions this file follows, both documented at length in
+# arch/hyprland/SETUP_PLAN.md:
+#
+#   1. The session runs under uwsm, so session-wide environment belongs in
+#      config/uwsm/env rather than in the compositor config. uwsm's preloader
+#      exports it into the systemd user environment, where dbus-activated
+#      services and XDG portals can see it.
+#   2. Nothing is started from the compositor that systemd, D-Bus activation or
+#      XDG autostart already owns. That is why there are no exec-once entries
+#      for dunst, polkit or cliphist here.
 #
 # Depends on: shared/lib/{log,backup,packages}.sh, arch/lib/pacman.sh,
 # arch/components/sddm-numlock.sh.
@@ -19,11 +28,57 @@ install_hyprland_component() {
     install_pkg "${PACKAGE_LIST[@]}"
     read_package_list "$repo_root/arch/packages/hyprland-fonts.txt"
     install_pkg "${PACKAGE_LIST[@]}"
-    read_package_list "$repo_root/arch/packages/hyprland-aur.txt"
-    install_aur "${PACKAGE_LIST[@]}"
 
-    xdg-user-dirs-update
+    _install_hypr_config
+    _install_hypr_keyring
+    _install_hypr_login_manager
+    _install_hypr_user_services
 
+    log_success "Hyprland desktop setup complete"
+    log_warn "Log out and choose \"Hyprland (uwsm-managed)\" at the SDDM session" \
+        "selector — the plain \"Hyprland\" entry skips uwsm, and with it the" \
+        "session environment and XDG autostart."
+}
+
+# Links the config tree rather than copying it, so editing a file in the repo
+# takes effect on the next reload with no re-run of this script.
+_install_hypr_config() {
+    local src_dir
+    src_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/config"
+
+    log_info "Installing Hyprland config..."
+    link_dir "$src_dir/hypr" "$HOME/.config/hypr"
+    link_dir "$src_dir/uwsm" "$HOME/.config/uwsm"
+
+    # XDG autostart overrides. Currently one entry, suppressing baloo_file:
+    # dolphin depends on baloo, and uwsm activates XDG autostart, so without
+    # this the KDE file indexer starts crawling $HOME on every login.
+    link_dir "$src_dir/autostart" "$HOME/.config/autostart"
+
+    # Linked as a single file, not a directory: systemd writes its own .wants
+    # symlinks into ~/.config/systemd/user, which must stay a real directory.
+    link_file "$src_dir/systemd/cliphist.service" \
+        "$HOME/.config/systemd/user/cliphist.service"
+
+    mkdir -p "$HOME/Pictures/Screenshots"
+}
+
+_install_hypr_keyring() {
+    log_info "Installing gnome-keyring (secret service + SSH agent)..."
+    local repo_root
+    repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+    read_package_list "$repo_root/arch/packages/hyprland-keyring.txt"
+    install_pkg "${PACKAGE_LIST[@]}"
+
+    # No PAM edit is required and none should be made. Arch's sddm package
+    # already ships the pam_gnome_keyring lines in /etc/pam.d/sddm, prefixed
+    # with '-' so PAM skips them while the module is absent. Installing
+    # gnome-keyring puts pam_gnome_keyring.so on disk, which activates them,
+    # and the login keyring is then created and unlocked at the next sign-in.
+    log_success "Keyring PAM integration ships with sddm — no edit needed"
+}
+
+_install_hypr_login_manager() {
     if systemctl is-enabled --quiet sddm.service 2>/dev/null; then
         log_success "sddm.service already enabled"
     else
@@ -32,109 +87,20 @@ install_hyprland_component() {
     fi
     configure_sddm_numlock
 
-    _install_hypr_config
-    _install_hypr_keyring
-    _install_hypr_uwsm
-    _install_hypr_gnome_apps
-    _install_hypr_wallpaper_cron
-
-    log_success "Hyprland desktop setup complete"
-    log_warn "Manual step (boot-critical, not automated): to also apply NumLock" \
-        "before disk decryption, add 'numlock' to HOOKS in /etc/mkinitcpio.conf" \
-        "(before 'encrypt' if you use one), then run 'sudo mkinitcpio -P'." \
-        "See: https://wiki.archlinux.org/title/Activating_numlock_on_bootup"
+    # Creates ~/Downloads, ~/Pictures and friends. Safe to re-run: it only adds
+    # what is missing. The xdg-user-dirs package also wires its own unit into
+    # graphical-session-pre.target, so this mainly covers the first run.
+    xdg-user-dirs-update
+    log_success "XDG user directories present"
 }
 
-_install_hypr_config() {
-    local src_dir
-    src_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/config"
-
-    log_info "Installing Hyprland config..."
-    link_dir "$src_dir/hypr" "$HOME/.config/hypr"
-    link_dir "$src_dir/waybar" "$HOME/.config/waybar"
-    link_dir "$src_dir/rofi" "$HOME/.config/rofi"
-    link_dir "$src_dir/swaync" "$HOME/.config/swaync"
-    link_file "$src_dir/brave-flags.conf" "$HOME/.config/brave-flags.conf"
-    link_file "$src_dir/chromium-flags.conf" "$HOME/.config/chromium-flags.conf"
-
-    local repo_root
-    repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-    link_dir "$repo_root/arch/hyprland/scripts" "$HOME/scripts"
-    link_dir "$repo_root/arch/hyprland/themes/icons" "$HOME/.local/share/icons"
-
-    # No wallpapers ship in this repo (they're multi-MB binaries that dwarfed
-    # everything else in it) — just create the directory the shuffler cron job
-    # reads from and let it stay empty until you drop your own images in.
-    mkdir -p "$HOME/Pictures/Wallpapers"
-}
-
-_install_hypr_keyring() {
-    log_info "Installing gnome-keyring (secrets service + SSH agent)..."
-    local repo_root
-    repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-    read_package_list "$repo_root/arch/packages/hyprland-keyring.txt"
-    install_pkg "${PACKAGE_LIST[@]}"
-
-    systemctl --user enable --now gnome-keyring-daemon.service gnome-keyring-daemon.socket gcr-ssh-agent.socket
-    log_success "gnome-keyring services enabled"
-    log_warn "Manual step (edits /etc/pam.d/login, not automated): to unlock the" \
-        "keyring automatically at login, add 'pam_gnome_keyring.so' to the auth" \
-        "and session sections of /etc/pam.d/login. See hyprland setup notes in" \
-        "the README for the exact lines."
-}
-
-_install_hypr_uwsm() {
-    log_info "Installing uwsm..."
-    install_pkg uwsm
-    local src_dir
-    src_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/config/uwsm"
-    link_file "$src_dir/hyprland.desktop" "$HOME/.config/uwsm/hyprland.desktop"
-    link_file "$src_dir/env" "$HOME/.config/uwsm/env"
-}
-
-_install_hypr_gnome_apps() {
-    log_info "Installing GNOME app suite (file manager, media, previews)..."
-    local repo_root
-    repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-    read_package_list "$repo_root/arch/packages/hyprland-gnome-apps.txt"
-    install_pkg "${PACKAGE_LIST[@]}"
-    read_package_list "$repo_root/arch/packages/hyprland-codecs.txt"
-    install_pkg "${PACKAGE_LIST[@]}"
-
-    log_info "Setting default apps (xdg-mime)..."
-    xdg-mime default org.gnome.Nautilus.desktop inode/directory
-    xdg-mime default org.gnome.Loupe.desktop image/png image/jpeg image/gif image/webp image/svg+xml
-    xdg-mime default org.gnome.Showtime.desktop video/mp4 video/mkv video/webm video/x-matroska
-    xdg-mime default org.gnome.Amberol.desktop audio/mpeg audio/flac audio/ogg
-    xdg-mime default org.gnome.Papers.desktop application/pdf
-    xdg-mime default org.gnome.font-viewer.desktop application/x-font-ttf application/x-font-otf application/font-sfnt font/ttf font/otf
-    xdg-mime default org.gnome.Calendar.desktop text/calendar
-    xdg-mime default code.desktop text/plain text/markdown text/x-markdown text/x-java-source text/x-java
-    xdg-mime default code.desktop text/x-c text/x-c++ text/x-python text/x-javascript application/json application/xml
-    xdg-mime default code.desktop text/x-script text/x-shellscript
-    log_success "GNOME app suite ready"
-}
-
-_install_hypr_wallpaper_cron() {
-    log_info "Setting up wallpaper shuffler cron job..."
-    local repo_root
-    repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-    read_package_list "$repo_root/arch/packages/hyprland-cron.txt"
-    install_pkg "${PACKAGE_LIST[@]}"
-
-    if systemctl is-enabled --quiet cronie.service 2>/dev/null; then
-        log_success "cronie.service already enabled"
-    else
-        sudo systemctl enable --now cronie.service
-        log_success "cronie.service enabled"
-    fi
-
-    local marker="# hyprland-wallpaper-shuffler (personal-script)"
-    local cron_line="*/30 * * * * \$HOME/scripts/helper-wallpaper-shuffler $marker"
-    if crontab -l 2>/dev/null | grep -qF "$marker"; then
-        log_success "Wallpaper shuffler cron entry already present"
-    else
-        { crontab -l 2>/dev/null; echo "$cron_line"; } | crontab -
-        log_success "Wallpaper shuffler cron entry added (every 30 min)"
-    fi
+# User units, all idempotent. gnome-keyring-daemon.socket enables itself when
+# the package is installed; gcr-ssh-agent.socket does not, and cliphist is ours.
+_install_hypr_user_services() {
+    log_info "Enabling user services..."
+    systemctl --user daemon-reload
+    systemctl --user enable --now gnome-keyring-daemon.socket
+    systemctl --user enable --now gcr-ssh-agent.socket
+    systemctl --user enable --now cliphist.service
+    log_success "Keyring, SSH agent and clipboard history enabled"
 }

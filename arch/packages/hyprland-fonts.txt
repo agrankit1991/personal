@@ -1,4 +1,11 @@
-inter-font
+# A Nerd Font is not cosmetic here — the status bar, prompt and TUI tools all
+# draw glyphs from the private use area and render tofu boxes without one.
 ttf-jetbrains-mono-nerd
-noto-fonts-extra
-texlive-fontsextra
+
+# UI font.
+inter-font
+
+# Broad Unicode and colour emoji coverage.
+noto-fonts
+noto-fonts-emoji
+noto-fonts-cjk

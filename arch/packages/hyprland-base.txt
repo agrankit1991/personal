@@ -1,21 +1,30 @@
+# Compositor, session and the minimum desktop that makes it usable.
+#
+# uwsm wraps the compositor in systemd units — see arch/hyprland/SETUP_PLAN.md
+# section 4 for why the session is started through it rather than directly.
 hyprland
-git
-neovim
-less
-swaync
-noto-fonts
-waybar
-hyprpaper
-cliphist
-hypridle
-hyprlock
-hyprpolkitagent
-hyprland-qt-support
-hyprcursor
-xdg-user-dirs
+uwsm
 sddm
-unzip
-rofi
-hyprshot
-fastfetch
-swayosd
+xdg-desktop-portal-hyprland
+xdg-user-dirs
+
+# Terminal, files, launcher, notifications.
+# wofi and dunst are stand-ins that Noctalia supersedes; they are kept because
+# they still serve the plain (non-uwsm) recovery session, which Noctalia does
+# not run in.
+kitty
+dolphin
+wofi
+dunst
+
+# Authentication prompts for privileged GUI actions. Started by XDG autostart
+# under uwsm, not by the compositor.
+polkit-kde-agent
+
+# Screenshots: grim captures, slurp selects the region.
+grim
+slurp
+
+# Clipboard: wl-clipboard provides copy/paste, cliphist the history behind it.
+wl-clipboard
+cliphist
