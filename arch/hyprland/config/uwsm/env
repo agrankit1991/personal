@@ -43,3 +43,15 @@ export HYPRCURSOR_SIZE=24
 #     missing style engine breaks Qt theming.
 #   XDG_CURRENT_DESKTOP / XDG_SESSION_TYPE / XDG_SESSION_DESKTOP — uwsm and
 #     Hyprland set these; overriding them by hand is how portals break.
+
+# --- SSH agent --------------------------------------------------------------
+# Provided by gcr, which ships with gnome-keyring. The path matches
+# gcr-ssh-agent.socket's ListenStream=%t/gcr/ssh. Set here rather than in the
+# shell rc so that GUI apps (git clients, editors) inherit it too.
+export SSH_AUTH_SOCK="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/gcr/ssh"
+
+# --- sudo password prompts --------------------------------------------------
+# seahorse ships an askpass helper, so `sudo -A` can prompt graphically. This
+# matters for tooling that has no controlling terminal and therefore cannot
+# read a password the normal way.
+export SUDO_ASKPASS=/usr/lib/seahorse/ssh-askpass

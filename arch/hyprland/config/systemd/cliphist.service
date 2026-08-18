@@ -1,0 +1,22 @@
+[Unit]
+Description=Clipboard history daemon (cliphist)
+Documentation=https://github.com/sentriz/cliphist
+# Bound to the graphical session so it starts with Hyprland and stops with it.
+# uwsm's finalize step imports WAYLAND_DISPLAY into the systemd user
+# environment, which is what lets wl-paste find the compositor from here.
+#
+# This is a systemd unit rather than a compositor exec on purpose: the same rule
+# recorded in hypr/modules/autostart.lua — whatever owns a process's lifecycle
+# should be the only thing starting it.
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=simple
+# One watcher covers both text and images — cliphist infers the MIME type.
+ExecStart=/usr/bin/wl-paste --watch /usr/bin/cliphist store
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target

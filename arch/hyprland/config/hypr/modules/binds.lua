@@ -19,12 +19,11 @@ local apps    = require("modules.apps")
 local mainMod = "SUPER"
 local menu    = "wofi --show drun"
 
--- Screenshots use grim + slurp, both already installed. They write to a file
--- rather than the clipboard because wl-clipboard arrives in Phase 2; the
--- clipboard variant replaces this then. `sh -c` is explicit so the command
--- works whether or not exec_cmd already goes through a shell.
-local shot_dir  = "$HOME/Pictures/Screenshots"
-local shot_name = "$(date +%Y-%m-%d_%H-%M-%S).png"
+-- Screenshots: grim captures, slurp selects a region, and `tee` puts the image
+-- on disk and the clipboard in a single pass — the common case is pasting it
+-- straight into a chat, the less common one is finding it later. `sh -c` is
+-- explicit so the pipeline works whether or not exec_cmd goes through a shell.
+local shot_dir = "$HOME/Pictures/Screenshots"
 
 hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(apps.terminal),     { desc = "Terminal" })
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(apps.file_manager), { desc = "File manager" })
@@ -36,13 +35,25 @@ hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }), { desc = 
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo(),             { desc = "Pseudotile" })
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"),       { desc = "Toggle split" })
 
-hl.bind("PRINT", hl.dsp.exec_cmd(
-    [[sh -c 'mkdir -p "]] .. shot_dir .. [[" && grim -g "$(slurp)" "]] .. shot_dir .. "/" .. shot_name .. [["']]
-), { desc = "Screenshot region" })
+-- `region` adds an interactive selection; otherwise the whole output is taken.
+local function screenshot(region)
+    local select = region and [[-g "$(slurp)" ]] or ""
+    return hl.dsp.exec_cmd(
+        [[sh -c 'mkdir -p "]] .. shot_dir .. [[" && grim ]] .. select ..
+        [[- | tee "]] .. shot_dir .. [[/$(date +%Y-%m-%d_%H-%M-%S).png" | wl-copy']]
+    )
+end
 
-hl.bind(mainMod .. " + PRINT", hl.dsp.exec_cmd(
-    [[sh -c 'mkdir -p "]] .. shot_dir .. [[" && grim "]] .. shot_dir .. "/" .. shot_name .. [["']]
-), { desc = "Screenshot monitor" })
+hl.bind("PRINT",               screenshot(true),  { desc = "Screenshot region" })
+hl.bind(mainMod .. " + PRINT", screenshot(false), { desc = "Screenshot monitor" })
+
+-- Clipboard history. The store is filled by cliphist.service, a systemd user
+-- unit rather than a compositor exec, for the reason recorded in autostart.lua.
+-- Noctalia's clipboard widget supersedes this picker in Phase 4; the history
+-- behind it stays.
+hl.bind(mainMod .. " + CTRL + V", hl.dsp.exec_cmd(
+    [[sh -c 'cliphist list | wofi --dmenu | cliphist decode | wl-copy']]
+), { desc = "Clipboard history" })
 
 -- Move focus.
 hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }),  { desc = "Focus left" })
