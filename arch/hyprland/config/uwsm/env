@@ -1,3 +1,45 @@
-export TERMINAL=ghostty
+# Session environment.
+#
+# Sourced by uwsm's environment preloader (wayland-wm-env@.service) BEFORE the
+# compositor starts. Because it lands in the systemd user manager environment,
+# these variables reach dbus-activated services, XDG desktop portals, and
+# anything launched from a .desktop file — not merely the processes Hyprland
+# forks. That reach is the whole reason this file exists instead of hl.env()
+# calls in the Lua config, and it is what makes screen-sharing and file-picker
+# portals behave.
+#
+# Only sourced when logging in via the "Hyprland (uwsm-managed)" session. The
+# plain Hyprland session is deliberately kept as a recovery path and does not
+# get these; modules/apps.lua carries fallbacks so keybinds still work there.
+
+# --- Default applications ---------------------------------------------------
+# One authoritative place for "what is the terminal". Keybinds read these via
+# modules/apps.lua; the shell, scripts and xdg-open read them directly.
+export TERMINAL=kitty
 export BROWSER=brave
-export EDITOR=code
+export EDITOR=nvim
+export FILE_MANAGER=dolphin
+
+# --- NVIDIA (GTX 1660 Ti, nvidia-open) --------------------------------------
+# See https://wiki.hypr.land/Nvidia/
+export LIBVA_DRIVER_NAME=nvidia
+export __GLX_VENDOR_LIBRARY_NAME=nvidia
+
+# --- Prefer native Wayland over XWayland ------------------------------------
+# GDK_BACKEND is quoted because this file is sourced by a shell and the bare
+# trailing '*' would otherwise glob against the working directory.
+export GDK_BACKEND="wayland,x11,*"
+export QT_QPA_PLATFORM="wayland;xcb"
+export SDL_VIDEODRIVER=wayland
+export MOZ_ENABLE_WAYLAND=1
+export ELECTRON_OZONE_PLATFORM_HINT=wayland
+
+# --- Cursor -----------------------------------------------------------------
+export XCURSOR_SIZE=24
+export HYPRCURSOR_SIZE=24
+
+# Deliberately NOT set:
+#   QT_STYLE_OVERRIDE=kvantum — kvantum is not installed; pointing Qt at a
+#     missing style engine breaks Qt theming.
+#   XDG_CURRENT_DESKTOP / XDG_SESSION_TYPE / XDG_SESSION_DESKTOP — uwsm and
+#     Hyprland set these; overriding them by hand is how portals break.

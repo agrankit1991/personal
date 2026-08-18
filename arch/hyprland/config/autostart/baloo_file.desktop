@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+Name=Baloo File Daemon
+# Overrides /etc/xdg/autostart/baloo_file.desktop.
+#
+# baloo is a KDE desktop-search indexer pulled in as a hard dependency of
+# dolphin. Nothing on this system queries it — there is no KDE shell, no
+# KRunner, and dolphin's own search works without the index — so all it would do
+# is walk and index the home directory in the background.
+#
+# It only becomes a problem once uwsm is adopted, because uwsm activates XDG
+# autostart; in the plain session this entry never ran at all.
+#
+# Hidden=true is the XDG-specified way to suppress a system-level entry from a
+# user-level one of the same filename. Uninstalling baloo is not an option: it
+# would take dolphin with it.
+Hidden=true

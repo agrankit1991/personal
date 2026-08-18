@@ -1,0 +1,22 @@
+-- Processes started with the session.
+--
+-- Intentionally empty, and it should stay that way. Everything that looked like
+-- it needed launching here is already handled by a mechanism that does it
+-- better:
+--
+--   dunst  — D-Bus activated. /usr/share/dbus-1/services/org.knopwob.dunst.service
+--            maps org.freedesktop.Notifications to dunst.service, so the daemon
+--            starts on the first notification and is supervised by systemd.
+--            Launching it here would spawn a rival for the same bus name.
+--
+--   polkit — started by XDG autostart under uwsm, from
+--            /etc/xdg/autostart/polkit-kde-authentication-agent-1.desktop.
+--            uwsm binds wayland-session-xdg-autostart@.target into the session,
+--            so no compositor-level exec is needed.
+--
+-- The rule this encodes: if systemd, D-Bus activation, or XDG autostart already
+-- owns a process's lifecycle, do not also start it from the compositor. Two
+-- supervisors for one process is how you get duplicates and races.
+--
+-- Phase 4 adds Noctalia here, because a compositor-scoped shell genuinely does
+-- belong to the compositor's lifetime.

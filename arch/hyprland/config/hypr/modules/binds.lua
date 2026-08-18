@@ -1,0 +1,76 @@
+-- Keybindings.
+--
+-- Carried over from Hyprland's stock 0.56 binds, with the dead ones repaired.
+-- Three stock binds pointed at software that is not installed on this machine:
+--   SUPER+R  -> `hyprlauncher` (not installed) — now the launcher from apps
+--   SUPER+M  -> `hyprshutdown` (not installed), falling through to a bogus
+--               `hyprctl dispatch 'hl.dsp.exit()'` string — now a real exit
+--   brightness / playerctl media keys -> `brightnessctl`, `playerctl` (neither
+--               installed; this desktop also has no backlight device, so
+--               brightness only works over DDC/CI). Dropped here and picked up
+--               properly in Phase 4 by Noctalia's OSD and media widgets.
+--
+-- Program names come from modules/apps.lua rather than being written here, so
+-- changing a default in ~/.config/uwsm/env changes it everywhere at once.
+-- wofi is the exception: it is a Phase 1 stand-in and Noctalia replaces it in
+-- Phase 4, so it is named directly rather than pretending to be configurable.
+
+local apps    = require("modules.apps")
+local mainMod = "SUPER"
+local menu    = "wofi --show drun"
+
+-- Screenshots use grim + slurp, both already installed. They write to a file
+-- rather than the clipboard because wl-clipboard arrives in Phase 2; the
+-- clipboard variant replaces this then. `sh -c` is explicit so the command
+-- works whether or not exec_cmd already goes through a shell.
+local shot_dir  = "$HOME/Pictures/Screenshots"
+local shot_name = "$(date +%Y-%m-%d_%H-%M-%S).png"
+
+hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(apps.terminal),     { desc = "Terminal" })
+hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(apps.file_manager), { desc = "File manager" })
+hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(apps.browser),      { desc = "Browser" })
+hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu),              { desc = "App launcher" })
+hl.bind(mainMod .. " + C", hl.dsp.window.close(),              { desc = "Close window" })
+hl.bind(mainMod .. " + M", hl.dsp.exit(),                      { desc = "Exit Hyprland" })
+hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }), { desc = "Toggle floating" })
+hl.bind(mainMod .. " + P", hl.dsp.window.pseudo(),             { desc = "Pseudotile" })
+hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"),       { desc = "Toggle split" })
+
+hl.bind("PRINT", hl.dsp.exec_cmd(
+    [[sh -c 'mkdir -p "]] .. shot_dir .. [[" && grim -g "$(slurp)" "]] .. shot_dir .. "/" .. shot_name .. [["']]
+), { desc = "Screenshot region" })
+
+hl.bind(mainMod .. " + PRINT", hl.dsp.exec_cmd(
+    [[sh -c 'mkdir -p "]] .. shot_dir .. [[" && grim "]] .. shot_dir .. "/" .. shot_name .. [["']]
+), { desc = "Screenshot monitor" })
+
+-- Move focus.
+hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }),  { desc = "Focus left" })
+hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }), { desc = "Focus right" })
+hl.bind(mainMod .. " + up",    hl.dsp.focus({ direction = "up" }),    { desc = "Focus up" })
+hl.bind(mainMod .. " + down",  hl.dsp.focus({ direction = "down" }),  { desc = "Focus down" })
+
+-- Workspaces: SUPER+[0-9] to switch, SUPER+SHIFT+[0-9] to move the window.
+for i = 1, 10 do
+    local key = i % 10 -- workspace 10 lives on the 0 key
+    hl.bind(mainMod .. " + " .. key,         hl.dsp.focus({ workspace = i }),       { desc = "Workspace " .. i })
+    hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }), { desc = "Move to workspace " .. i })
+end
+
+-- Scratchpad.
+hl.bind(mainMod .. " + S",         hl.dsp.workspace.toggle_special("magic"),            { desc = "Toggle scratchpad" })
+hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }), { desc = "Move to scratchpad" })
+
+-- Scroll through workspaces.
+hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }), { desc = "Next workspace" })
+hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }), { desc = "Previous workspace" })
+
+-- Move / resize with the mouse.
+hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true, desc = "Move window" })
+hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true, desc = "Resize window" })
+
+-- Volume. wpctl ships with wireplumber, which is already running.
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true, desc = "Volume up" })
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),      { locked = true, repeating = true, desc = "Volume down" })
+hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),     { locked = true, desc = "Mute output" })
+hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),   { locked = true, desc = "Mute microphone" })
