@@ -30,6 +30,7 @@ install_hyprland_component() {
     install_pkg "${PACKAGE_LIST[@]}"
 
     _install_hypr_config
+    _install_hypr_shell
     _install_hypr_keyring
     _install_hypr_login_manager
     _install_hypr_user_services
@@ -54,6 +55,7 @@ _install_hypr_config() {
     # dolphin depends on baloo, and uwsm activates XDG autostart, so without
     # this the KDE file indexer starts crawling $HOME on every login.
     link_dir "$src_dir/autostart" "$HOME/.config/autostart"
+    link_dir "$src_dir/noctalia" "$HOME/.config/noctalia"
 
     # Linked as a single file, not a directory: systemd writes its own .wants
     # symlinks into ~/.config/systemd/user, which must stay a real directory.
@@ -61,6 +63,27 @@ _install_hypr_config() {
         "$HOME/.config/systemd/user/cliphist.service"
 
     mkdir -p "$HOME/Pictures/Screenshots"
+}
+
+_install_hypr_shell() {
+    log_info "Installing Noctalia shell..."
+    local repo_root
+    repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+    read_package_list "$repo_root/arch/packages/hyprland-shell.txt"
+    install_pkg "${PACKAGE_LIST[@]}"
+
+    # Brightness over DDC/CI needs the i2c-dev module present at every boot and
+    # the user in the i2c group; ddcutil talks to the monitor over the display
+    # cable rather than through a backlight device, of which this machine has
+    # none. Group membership only takes effect at the next login.
+    echo 'i2c-dev' | sudo tee /etc/modules-load.d/i2c-dev.conf >/dev/null
+    sudo modprobe -q i2c-dev || true
+    if id -nG "$USER" | tr ' ' '\n' | grep -qx i2c; then
+        log_success "Already in the i2c group"
+    else
+        sudo usermod -aG i2c "$USER"
+        log_warn "Added to the i2c group — monitor brightness works after the next login."
+    fi
 }
 
 _install_hypr_keyring() {

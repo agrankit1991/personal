@@ -1,0 +1,16 @@
+# Noctalia: the desktop shell. One process provides the bar, launcher,
+# notifications, OSD, control centre, lock screen and session panel.
+#
+# v5 is a ground-up C++ rewrite on Wayland + OpenGL ES with no Qt and no GTK
+# dependency, which is why this list is so short. See SETUP_PLAN.md section 3
+# for why it was chosen over DankMaterialShell and Waybar.
+noctalia
+
+# Monitor brightness over DDC/CI. Not optional in practice: this is a desktop
+# with no backlight device, so without ddcutil the brightness widget has
+# nothing to talk to. Requires the i2c-dev module and i2c group membership,
+# both configured by setup.sh.
+ddcutil
+
+# Backs Noctalia's power-profile widget.
+power-profiles-daemon

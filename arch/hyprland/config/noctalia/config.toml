@@ -1,0 +1,68 @@
+# Noctalia shell configuration.
+#
+# Only settings that differ from the shipped defaults belong here. Dump the full
+# effective config with `noctalia config export full`, check edits with
+# `noctalia config validate`, and apply them with `noctalia msg config-reload`.
+#
+# Discovering valid keys: the validator reports unknown settings but does not
+# enumerate valid ones, so the way to find a key is to add candidates and see
+# which survive validation unflagged.
+
+[bar.default]
+# Vertical, on the right edge. This display is a 2560x1080 ultrawide, so
+# vertical pixels are the scarce resource: a top bar spends 3% of the height,
+# while a side bar takes from an abundant 2560px of width instead.
+position = "right"
+
+# The default 34 is sized for a horizontal bar, where it is a height. On a
+# vertical bar it is the width, and has to fit the stacked clock.
+thickness = 48
+
+# Full height, flush to the edge. The shipped default floats the bar with a
+# 100px gap at each end and rounded corners; edge-to-edge suits a side bar
+# better and gives the widgets the whole column.
+margin_ends = 0
+margin_edge = 0
+radius = 0
+
+# There is no icon-size setting on a bar — `scale` is the only knob, and it
+# scales the bar's contents together. Verified by probing: icon_size,
+# icon_scale, font_size and widget_icon_size are all rejected by the validator.
+scale = 1.35
+
+# Noctalia stacks the clock (hours over minutes) by itself on a vertical bar,
+# so `center` needs no special formatting to stay readable.
+center = [ "clock" ]
+
+start = [ "launcher", "workspaces" ]
+
+# Trimmed from the shipped default: `battery`, because this is a desktop with
+# no battery, and `wallpaper`, which is still reachable via `panel-open
+# wallpaper` and does not need to occupy a narrow bar.
+end = [
+    "media",
+    "tray",
+    "notifications",
+    "clipboard",
+    "network",
+    "bluetooth",
+    "volume",
+    "brightness",
+    "control-center",
+    "session",
+]
+
+# A bar lane entry that matches a [widget.<name>] section takes that section's
+# settings; otherwise the name is read as a bare widget type. Naming this
+# instance `network` therefore reconfigures the `network` entry in `end` above
+# without changing the lane list.
+[widget.network]
+type = "network"
+# The label prints the SSID, which is useless in a 44px column — "Ankit" was
+# rendering as "Ank". The icon already conveys connected state.
+show_label = false
+
+[calendar]
+# Off by default. This is what gives the clock widget its calendar popup, which
+# is reachable from the control centre's calendar tab.
+enabled = true

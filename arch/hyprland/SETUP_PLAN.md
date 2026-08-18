@@ -226,7 +226,7 @@ Do this *before* the shell so that Phase 4's work is captured automatically rath
 
 The visible payoff, and the phase carrying the stated requirements.
 
-1. Install `noctalia` (pulls `jemalloc`, `libical`, `libqalculate` — calendar and calculator support respectively). Add optdeps `ddcutil` for display brightness (this is a desktop with a DDC-capable LG monitor and **no backlight device**, so DDC/CI is the only way brightness control works at all) and `power-profiles-daemon`.
+1. Install `noctalia` (pulls `jemalloc`, `libical`, `libqalculate` — calendar and calculator support respectively). Add optdeps `ddcutil` for display brightness (this is a desktop with a DDC-capable LG monitor and **no backlight device**, so DDC/CI is the only way brightness control works at all) and `power-profiles-daemon`. Skip the third optdep `upower` — it covers battery and power devices, of which this machine has none.
 2. Autostart Noctalia from `autostart.lua`; remove the temporary `dunst` autostart from Phase 1.
 3. Apply Noctalia's own Hyprland recommendations from its Lua-config page: enable blur for its bar/panels/dock/notifications, and disable Hyprland's layer animations for its namespaces so they don't fight Noctalia's animations.
 4. Configure the bar:
@@ -238,7 +238,34 @@ The visible payoff, and the phase carrying the stated requirements.
 6. Track the config: `noctalia config export full`, commit the TOML, symlink its config dir into the repo.
 7. Theme it, and set wallpaper via its wallpaper picker.
 
-**Acceptance — the phase's real test:** bar is vertical on the right; clock is centred, legible, and opens a calendar; volume and brightness are adjustable via sliders from a dropdown panel; notifications appear. If beta instability makes this unworkable, switch to `dms-shell-hyprland` (§3) — one package, same shape, stable.
+**Acceptance — the phase's real test:** bar is vertical on the right; clock is centred, legible, and opens a calendar; volume and brightness are adjustable via sliders from a dropdown panel; notifications appear. **All reached, verified by screenshot rather than inference.** The fallback to `dms-shell-hyprland` was not needed.
+
+#### What the configuration actually looks like
+
+The plan flagged the vertical-bar keys as unverified, and it was right to. The web summaries were wrong: `orientation` and `position_vertical` belong to **`[osd]`**, not the bar. The real setting is a single `position = "right"` under `[bar.default]`.
+
+Two things turned out to need no work at all:
+
+- **`center = [ "clock" ]` is already the shipped default**, so the clock is centred without being asked.
+- **Noctalia stacks the clock itself on a vertical bar**, rendering hours over minutes. No format string, no `rotate`, no newline escaping — the concern that drove the whole Waybar-vs-shell comparison simply does not arise here.
+
+What did need setting:
+
+| Setting | Why |
+|---|---|
+| `[bar.default] position = "right"` | the actual vertical-bar key |
+| `thickness = 48` | the default 34 is a *height* for a horizontal bar; vertically it is the width |
+| `margin_ends = 0`, `margin_edge = 0`, `radius = 0` | the shipped bar floats with a 100px gap at each end; edge-to-edge full height suits a side bar |
+| `scale = 1.35` | **the only icon-size knob.** `icon_size`, `icon_scale`, `font_size` and `widget_icon_size` are all rejected by the validator |
+| `[calendar] enabled = true` | off by default — this is what gives the clock its calendar |
+| `[widget.network] show_label = false` | the label prints the SSID, which rendered as "Ank" in a 44px column |
+| `end` without `battery`/`wallpaper` | no battery on a desktop; the wallpaper picker is reachable via `panel-open wallpaper` |
+
+**Discovering valid keys.** `noctalia config validate` reports unknown settings but does not enumerate valid ones. The way to find a key is to add candidates and see which survive unflagged — that is how `show_label` was confirmed and the four icon-size candidates were ruled out. `noctalia config export full` dumps the complete effective schema (674 lines), and `noctalia msg config-reload` applies edits without restarting the process.
+
+**Panel ids**, for keybinds: `clipboard`, `control-center`, `launcher`, `polkit`, `session`, `setup-wizard`, `tray-drawer`, `wallpaper`. There is no standalone `calendar` panel — it is a tab inside the control centre, reached with `panel-open control-center calendar`. Contexts also work for other tabs, e.g. `control-center audio`.
+
+**Brightness is real but needs a re-login.** The LG reports VCP version 2.1 and answers feature 0x10 (brightness, 65/100), so DDC/CI works. It requires the `i2c-dev` module — now persisted via `/etc/modules-load.d/i2c-dev.conf` — and membership of the `i2c` group, which only takes effect at the next login.
 
 ### Phase 5 — Session comfort
 
@@ -289,5 +316,5 @@ Cleanup, once the machine is the source of truth.
 
 1. Does `hl` Lua `require` resolve relative to `~/.config/hypr/`? — settle empirically at the start of Phase 1.
 2. Exact `pam_gnome_keyring.so` lines for `/etc/pam.d/sddm` — read from the installed package's docs in Phase 2, not from memory.
-3. Exact Noctalia TOML keys for a right-side vertical bar and for centre-section widget placement — search results suggested an `orientation` / `position_vertical` pair, but **that is unverified**. Settle it in Phase 4 with `noctalia config export full` against the installed build, not from web summaries.
+3. ~~Exact Noctalia TOML keys for a vertical bar~~ — **settled in Phase 4.** The answer is `[bar.default] position = "right"`; `orientation`/`position_vertical` are `[osd]` keys and the web summaries conflated them.
 4. Does Noctalia's lock screen replace `hyprlock` well enough to skip it? — decide after Phase 4.

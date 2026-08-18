@@ -12,12 +12,20 @@
 --
 -- Program names come from modules/apps.lua rather than being written here, so
 -- changing a default in ~/.config/uwsm/env changes it everywhere at once.
--- wofi is the exception: it is a Phase 1 stand-in and Noctalia replaces it in
--- Phase 4, so it is named directly rather than pretending to be configurable.
+--
+-- The launcher and clipboard picker are Noctalia panels, driven over its IPC
+-- socket. Each falls back to wofi if that call fails, which is what happens in
+-- the plain (non-uwsm) recovery session where Noctalia is not running — the
+-- same reasoning as the fallbacks in modules/apps.lua.
 
 local apps    = require("modules.apps")
 local mainMod = "SUPER"
-local menu    = "wofi --show drun"
+
+local function noctalia_panel(id, fallback)
+    return hl.dsp.exec_cmd(
+        [[sh -c 'noctalia msg panel-toggle ]] .. id .. [[ || ]] .. fallback .. [[']]
+    )
+end
 
 -- Screenshots: grim captures, slurp selects a region, and `tee` puts the image
 -- on disk and the clipboard in a single pass — the common case is pasting it
@@ -28,7 +36,7 @@ local shot_dir = "$HOME/Pictures/Screenshots"
 hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(apps.terminal),     { desc = "Terminal" })
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(apps.file_manager), { desc = "File manager" })
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(apps.browser),      { desc = "Browser" })
-hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu),              { desc = "App launcher" })
+hl.bind(mainMod .. " + R", noctalia_panel("launcher", "wofi --show drun"), { desc = "App launcher" })
 hl.bind(mainMod .. " + C", hl.dsp.window.close(),              { desc = "Close window" })
 hl.bind(mainMod .. " + M", hl.dsp.exit(),                      { desc = "Exit Hyprland" })
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }), { desc = "Toggle floating" })
@@ -49,11 +57,13 @@ hl.bind(mainMod .. " + PRINT", screenshot(false), { desc = "Screenshot monitor" 
 
 -- Clipboard history. The store is filled by cliphist.service, a systemd user
 -- unit rather than a compositor exec, for the reason recorded in autostart.lua.
--- Noctalia's clipboard widget supersedes this picker in Phase 4; the history
--- behind it stays.
-hl.bind(mainMod .. " + CTRL + V", hl.dsp.exec_cmd(
-    [[sh -c 'cliphist list | wofi --dmenu | cliphist decode | wl-copy']]
-), { desc = "Clipboard history" })
+-- Noctalia's clipboard panel reads that same store.
+hl.bind(mainMod .. " + CTRL + V",
+    noctalia_panel("clipboard", "sh -c \'cliphist list | wofi --dmenu | cliphist decode | wl-copy\'"),
+    { desc = "Clipboard history" })
+
+-- Session menu: lock, log out, reboot, shut down.
+hl.bind(mainMod .. " + ESCAPE", noctalia_panel("session", "true"), { desc = "Session menu" })
 
 -- Move focus.
 hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }),  { desc = "Focus left" })

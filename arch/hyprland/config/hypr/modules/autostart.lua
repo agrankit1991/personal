@@ -1,22 +1,21 @@
 -- Processes started with the session.
 --
--- Intentionally empty, and it should stay that way. Everything that looked like
--- it needed launching here is already handled by a mechanism that does it
--- better:
+-- The rule this file encodes: if systemd, D-Bus activation, or XDG autostart
+-- already owns a process's lifecycle, the compositor must not also start it.
+-- Two supervisors for one process is how you get duplicates and races. That
+-- rules out almost everything:
 --
---   dunst  — D-Bus activated. /usr/share/dbus-1/services/org.knopwob.dunst.service
---            maps org.freedesktop.Notifications to dunst.service, so the daemon
---            starts on the first notification and is supervised by systemd.
---            Launching it here would spawn a rival for the same bus name.
+--   dunst    — D-Bus activated. org.knopwob.dunst.service maps
+--              org.freedesktop.Notifications to dunst.service.
+--   polkit   — XDG autostart under uwsm, from
+--              /etc/xdg/autostart/polkit-kde-authentication-agent-1.desktop.
+--   cliphist — cliphist.service, bound to graphical-session.target.
 --
---   polkit — started by XDG autostart under uwsm, from
---            /etc/xdg/autostart/polkit-kde-authentication-agent-1.desktop.
---            uwsm binds wayland-session-xdg-autostart@.target into the session,
---            so no compositor-level exec is needed.
---
--- The rule this encodes: if systemd, D-Bus activation, or XDG autostart already
--- owns a process's lifecycle, do not also start it from the compositor. Two
--- supervisors for one process is how you get duplicates and races.
---
--- Phase 4 adds Noctalia here, because a compositor-scoped shell genuinely does
--- belong to the compositor's lifetime.
+-- Noctalia is the exception that proves the rule: it ships no systemd unit and
+-- is a compositor-scoped shell — bar, launcher, notifications, OSD, lock screen
+-- and session panel — so its lifetime genuinely is the compositor's. It is
+-- launched through `uwsm app --` so it still lands in its own systemd scope.
+
+hl.on("hyprland.start", function()
+    hl.exec_cmd("uwsm app -- noctalia -d")
+end)
