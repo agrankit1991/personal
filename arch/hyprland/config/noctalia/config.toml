@@ -125,3 +125,10 @@ builtin_ids = [
 [wallpaper]
 directory_dark = "~/Pictures/Wallpapers/Dark"
 directory_light = "~/Pictures/Wallpapers/Light"
+
+    # Rotate every five minutes, drawing from whichever of the two directories
+    # matches the current theme mode.
+    [wallpaper.automation]
+    enabled = true
+    interval_seconds = 300
+    order = "random"
