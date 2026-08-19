@@ -32,7 +32,7 @@ scale = 1.35
 
 # Noctalia stacks the clock (hours over minutes) by itself on a vertical bar,
 # so `center` needs no special formatting to stay readable.
-center = [ "clock" ]
+center = [ "clock", "spacer", "date" ]
 
 start = [ "launcher", "workspaces" ]
 
@@ -56,6 +56,14 @@ end = [
 # settings; otherwise the name is read as a bare widget type. Naming this
 # instance `network` therefore reconfigures the `network` entry in `end` above
 # without changing the lane list.
+# The date sits under the time and should read as secondary to it. `color` is
+# the only styling the clock widget takes — no size or weight — so the palette
+# token does the work. Tokens rather than hex so it follows a theme change.
+[widget.date]
+type = "clock"
+format = "{:%a %d %b}"
+color = "on_surface_variant"
+
 [widget.network]
 type = "network"
 # The label prints the SSID, which is useless in a 44px column — "Ankit" was
@@ -118,7 +126,12 @@ timeout = 660.0   # a minute after locking, blank the display
 # Recorded here rather than left only in Noctalia's own state, where the
 # settings GUI writes it, so this does not silently revert on a fresh machine.
 source = "builtin"
-builtin = "Rosé Pine"
+
+# Which builtin palette is deliberately NOT pinned here. It is picked in the
+# settings GUI, which writes to Noctalia's state, and it changes often — naming
+# one in tracked config only guarantees the two disagree. What is worth tracking
+# is the decision above: a fixed palette rather than one generated from the
+# wallpaper. Recover the current choice with `noctalia msg color-scheme-get`.
 
 [theme.templates]
 builtin_ids = [
