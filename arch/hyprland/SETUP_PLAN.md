@@ -285,12 +285,20 @@ What did need setting:
 
 The deferred item. Independent of everything above and cannot break the session.
 
-1. zsh + oh-my-zsh + starship, from `shared/` — this part of the repo is current and reusable as-is.
-2. Shared CLI tools from `shared/packages/terminal.txt`.
-3. `chsh` to zsh **last**, after the config is in place and verified in an interactive zsh.
-4. Optionally ghostty, and revisit `TERMINAL`/`EDITOR` defaults then.
+1. zsh + oh-my-zsh + starship, plus the CLI tools from `shared/packages/terminal.txt`. This part of the repo was *mostly* reusable, but three things needed fixing first — see below.
+2. `chsh` to zsh **last**, after the config is verified in an interactive zsh. Done via `sudo chsh -s /usr/bin/zsh "$USER"`, which avoids the password prompt `chsh` would otherwise need and cannot read without a terminal.
+3. kitty gets a tracked config with the Nerd Font set. Without it, starship's prompt segments and eza's file icons render as tofu.
+4. **ghostty not installed** — kitty is the chosen terminal, so an unused second terminal is dead weight. Removed from `terminal-extra.txt`; re-adding is one line.
 
-**Acceptance:** new terminal opens zsh with the starship prompt and no missing-glyph boxes.
+#### Three defects found in the repo's own terminal setup
+
+1. **`install-starship.sh` piped `curl | sh` from starship.rs**, dropping an unmanaged binary in `~/.local/bin` that never updates with the system — while `starship` sits in Arch's `extra` *and* is a Homebrew formula. Fixed without touching the six files that reference that installer: `starship` was added to `shared/packages/terminal.txt`, which is installed *before* `install_starship` runs, so the function now finds it present and no-ops on both platforms. The curl path survives as a fallback for platforms without a package.
+2. **`zshrc` unconditionally evaluated mise** at a hardcoded `~/.local/bin/mise`. mise comes from the dev-tools component, not this one, so a terminal-only machine printed an error on *every* shell start. Now guarded.
+3. **Oh My Zsh destroyed the `~/.zshrc` symlink.** The repo's own preserve logic did it: `cp` dereferences a symlink, so restoring the copy produced a regular file holding a stale snapshot — meaning later edits in the repo would silently stop reaching the shell. Fixed with `cp -P`, and `arch/components/terminal.sh` now runs `install_shared_dotfiles` *after* `install_oh_my_zsh` so the dotfiles installer has the last word.
+
+`rust` was also moved out of `terminal-extra.txt` into `dev-tools.txt` — a ~500 MiB language toolchain is not a terminal utility, and every desktop install was pulling it in.
+
+**Acceptance:** new terminal opens zsh with the starship prompt and no missing-glyph boxes. **Reached**, verified under a real pty — `zsh -i -c` without a terminal reports spurious `can't change option: zle` errors and is not a valid test. starship resolves to `/usr/bin/starship` (packaged, not the curl binary), all six plugins load, and the aliases are live.
 
 ### Phase 7 — Repo reconciliation
 

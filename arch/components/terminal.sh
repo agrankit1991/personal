@@ -26,8 +26,11 @@ install_terminal_component() {
     install_mise
     install_starship
     install_lazyvim
-    install_shared_dotfiles
+    # Order matters: the Oh My Zsh installer writes its own ~/.zshrc, so the
+    # dotfiles installer runs afterwards to have the last word and leave the
+    # symlink into this repo in place.
     install_oh_my_zsh
+    install_shared_dotfiles
 
     log_success "Terminal environment ready"
     log_info "Set your terminal font to 'JetBrainsMono Nerd Font' and run 'exec zsh' to pick it up"

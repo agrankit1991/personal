@@ -1,5 +1,12 @@
 #!/bin/bash
-# Starship prompt installer. OS-agnostic. Depends on shared/lib/log.sh.
+# Starship prompt installer — a FALLBACK, not the usual path.
+#
+# starship is listed in shared/packages/terminal.txt and installed from the
+# package manager before this runs, so on Arch and macOS this function finds it
+# already present and does nothing. The curl installer below exists only for
+# platforms where starship is not packaged; prefer the package everywhere it
+# exists, because a binary dropped into ~/.local/bin never gets updated with
+# the rest of the system.
 
 install_starship() {
     if command -v starship >/dev/null 2>&1; then

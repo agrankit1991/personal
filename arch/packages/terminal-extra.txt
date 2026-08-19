@@ -4,6 +4,4 @@
 # macos/packages/terminal-casks.txt over there).
 man-db
 cmatrix
-rust
 unzip
-ghostty

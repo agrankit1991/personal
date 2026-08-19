@@ -1,5 +1,5 @@
 #!/bin/bash
-# Installs the cross-platform terminal dotfiles (zsh config, Starship,
+# Installs the cross-platform terminal dotfiles (zsh config, Starship, kitty,
 # Ghostty, fastfetch) from shared/config into $HOME. Identical on every OS —
 # these are plain symlinks, no package manager involved.
 #
@@ -16,5 +16,6 @@ install_shared_dotfiles() {
     link_file "$shared_dir/starship.toml" "$HOME/.config/starship.toml"
     link_dir "$shared_dir/zsh" "$HOME/.config/zsh"
     link_dir "$shared_dir/ghostty" "$HOME/.config/ghostty"
+    link_dir "$shared_dir/kitty" "$HOME/.config/kitty"
     link_dir "$shared_dir/fastfetch" "$HOME/.config/fastfetch"
 }

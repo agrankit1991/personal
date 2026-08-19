@@ -24,10 +24,14 @@ install_oh_my_zsh() {
         # The upstream installer overwrites ~/.zshrc with its own default.
         # Preserve ours across it, and run non-interactively (RUNZSH=no) so
         # it can't stall the script waiting on a "switch shell now?" prompt.
+        # -P copies a symlink as a symlink. Without it, ~/.zshrc — which
+        # install_shared_dotfiles makes a link into this repo — comes back from
+        # the restore below as a regular file holding a stale copy, and later
+        # edits to the repo silently stop reaching the shell.
         local had_zshrc=0
-        if [ -f "$HOME/.zshrc" ]; then
+        if [ -e "$HOME/.zshrc" ] || [ -L "$HOME/.zshrc" ]; then
             had_zshrc=1
-            cp "$HOME/.zshrc" "$HOME/.zshrc.pre-omz"
+            cp -P "$HOME/.zshrc" "$HOME/.zshrc.pre-omz"
         fi
         RUNZSH=no KEEP_ZSHRC=yes sh -c \
             "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended

@@ -3,6 +3,12 @@
 # macos has none of its own (everything it needs is common).
 neovim
 zsh
+
+# Prompt. Packaged on both pacman and Homebrew, so it is installed here rather
+# than by shared/install-starship.sh — that script runs afterwards and skips
+# when starship is already present, leaving its curl fallback for platforms
+# without a package.
+starship
 ripgrep
 fd
 bat

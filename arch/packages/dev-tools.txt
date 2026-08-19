@@ -1,2 +1,7 @@
 docker
 docker-compose
+
+# Moved here from terminal-extra.txt: a language toolchain is a dev tool, not a
+# terminal utility, and at roughly 500 MiB it does not belong in a list that
+# every desktop install pulls in.
+rust

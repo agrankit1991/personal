@@ -18,4 +18,7 @@ source "$ZSH/oh-my-zsh.sh"
 
 eval "$(zoxide init zsh)"
 eval "$(starship init zsh)"
-eval "$("$HOME/.local/bin/mise" activate zsh)"
+# Guarded because mise comes from the dev-tools component, not this one. Without
+# the guard, a machine with the terminal environment but no dev tools prints an
+# error on every single shell start.
+[[ -x "$HOME/.local/bin/mise" ]] && eval "$("$HOME/.local/bin/mise" activate zsh)"
