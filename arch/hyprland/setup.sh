@@ -62,6 +62,13 @@ _install_hypr_config() {
     link_file "$src_dir/systemd/cliphist.service" \
         "$HOME/.config/systemd/user/cliphist.service"
 
+    # Chromium-family password store. Without this, Brave keeps passwords in an
+    # unencrypted basic store instead of handing them to gnome-keyring — the
+    # secret service set up by _install_hypr_keyring. It is a flags file rather
+    # than a setting because the choice must be made before the browser starts.
+    link_file "$src_dir/brave-flags.conf" "$HOME/.config/brave-flags.conf"
+    link_file "$src_dir/chromium-flags.conf" "$HOME/.config/chromium-flags.conf"
+
     mkdir -p "$HOME/Pictures/Screenshots"
 }
 

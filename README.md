@@ -27,8 +27,8 @@ arch/              # Arch Linux
   ARCH_INSTALL.md   # base Arch install (disk partitioning, bootloader, BTRFS) —
                      # reference only, deliberately NOT a script (see below)
   hyprland/         # Hyprland desktop: install.sh, setup.sh, security.sh,
-                     # config/ (hypr, waybar, rofi, swaync, uwsm), scripts/
-                     # (keybind helpers), themes/
+                     # SETUP_PLAN.md, config/ (hypr Lua modules, noctalia,
+                     # uwsm, systemd, autostart)
   cosmic/           # COSMIC desktop: install.sh, setup.sh, capture-config.sh,
                      # config/ (tracked COSMIC settings, fuzzel, systemd unit),
                      # scripts/ (clipboard-history picker)
@@ -145,19 +145,57 @@ committing rather than assuming the comment blocks came through intact.
 
 ### Hyprland desktop setup
 
-Compositor + Wayland utilities (waybar, rofi, swaync, hypridle/hyprlock,
-hyprpolkitagent, uwsm, ...), SDDM + NumLock, gnome-keyring, the GNOME app
-suite Hyprland doesn't bundle on its own (Nautilus, Loupe, Amberol, Showtime,
-Papers, codecs, thumbnailers), and the wallpaper-shuffler cron job. Also
-links the tracked `hyprland/config/` tree into `~/.config`, the keybind
-helper scripts into `~/scripts`, and the Bibata cursor theme into
-`~/.local/share/icons`.
+Compositor, a uwsm-managed session, SDDM + NumLock, gnome-keyring, clipboard
+history, and **Noctalia** — a single shell process providing the bar, launcher,
+notifications, OSD, control centre, lock screen and session panel. Links the
+tracked `hyprland/config/` tree into `~/.config`.
 
-**Wallpapers are not tracked in this repo** — as multi-MB binaries they
-dwarfed every script and config in it put together. The setup only creates
-an empty `~/Pictures/Wallpapers`; drop your own images there and the
-shuffler cron job (every 30 min) picks them up. With the directory empty the
-shuffler simply exits without changing anything.
+`arch/hyprland/SETUP_PLAN.md` is the long-form record: why each component was
+chosen, what was rejected and why, and what had to be corrected along the way.
+Read it before changing anything here.
+
+Three things are worth knowing up front, because they are unusual:
+
+**Hyprland 0.56 configures in Lua, not hyprlang.** `config/hypr/hyprland.lua`
+loads modules from `config/hypr/modules/`; the `hl.*` API has type stubs at
+`/usr/share/hypr/stubs/hl.meta.lua` for editor autocomplete.
+
+**Session environment lives in `config/uwsm/env`, not in the compositor
+config.** uwsm's preloader exports it into the systemd user environment before
+the compositor starts, so it reaches dbus-activated services and XDG portals —
+which `hl.env()` does not. Default applications (`TERMINAL`, `BROWSER`,
+`EDITOR`, `FILE_MANAGER`) are defined there once and read back by
+`config/hypr/modules/apps.lua`, so one edit moves the keybind, the shell and
+`xdg-open` together.
+
+**Nothing is started from the compositor that something else already
+supervises.** dunst is D-Bus activated, polkit comes from XDG autostart, and
+cliphist is a systemd user unit. `modules/autostart.lua` therefore starts only
+Noctalia, which ships no unit of its own. Adding a second supervisor for the
+same process is how duplicates and races appear.
+
+Log in via the **"Hyprland (uwsm-managed)"** SDDM session. The plain
+"Hyprland" entry still works and is kept as a recovery path, but it skips the
+session environment and XDG autostart; keybinds fall back to wofi and the
+config's built-in defaults there.
+
+#### Keybindings
+
+`SUPER` throughout. `hyprctl binds` lists them with descriptions.
+
+| Key | Action |
+|---|---|
+| `Q` / `E` / `B` | terminal, file manager, browser |
+| `R` | app launcher |
+| `C` / `V` / `P` / `J` | close, float, pseudotile, toggle split |
+| `1`–`0`, `+SHIFT` | switch workspace, move window to it |
+| `S` / `SHIFT+S` | scratchpad toggle, move to scratchpad |
+| `CTRL+V` | clipboard history |
+| `L` / `ESCAPE` | lock, session menu |
+| `M` | exit Hyprland |
+| `PRINT` / `SUPER+PRINT` | screenshot region / monitor, to clipboard *and* `~/Pictures/Screenshots` |
+
+Wallpapers are Noctalia's job — it ships a picker and a wallpaper panel.
 
 An optional **Security hardening** component adds `ufw` (default-deny
 incoming) and enables the AppArmor service.
@@ -171,9 +209,11 @@ system unbootable) — the script prints exact instructions instead:
 - AppArmor *enforcement* (the service alone doesn't enforce anything): add
   `apparmor=1 security=apparmor` to `GRUB_CMDLINE_LINUX_DEFAULT` in
   `/etc/default/grub`, then `sudo grub-mkconfig -o /boot/grub/grub.cfg`.
-- Keyring auto-unlock at login needs a `pam_gnome_keyring.so` line added to
-  `/etc/pam.d/login` — also printed by the script rather than sed'd in,
-  since a bad PAM edit can lock you out of login.
+Keyring auto-unlock needs **no** PAM edit, contrary to what an earlier version
+of this file said. Arch's `sddm` package already ships the
+`pam_gnome_keyring.so` lines in `/etc/pam.d/sddm`, prefixed with `-` so PAM
+skips them while the module is absent; installing `gnome-keyring` activates
+them. Do not edit that file.
 
 ### COSMIC desktop setup
 

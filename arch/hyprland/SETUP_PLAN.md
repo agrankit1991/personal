@@ -15,7 +15,7 @@
 >
 > 4. **The bar choice was revised twice, and the reasons matter.** First pick was DankMaterialShell — in Arch's extra repo, one package, Quattro-shaped. The user pushed back that it isn't minimal, and they were right: `dms-shell` is 114.89 MiB installed (~131 MiB with `dgop`, `quickshell`, `accountsservice`), a QML shell plus a Go stats daemon. Second consideration was Waybar — 3.4 MiB and fully transparent JSON+CSS — **rejected once the user specified dropdown panels, volume/brightness sliders, and a clock calendar.** Waybar has *tooltips, not interactive popups*, and no sliders anywhere; its clock calendar is a hover tooltip and its volume module is scroll-to-adjust with a click-to-launch-`pavucontrol` escape hatch. Building those panels on Waybar means hand-writing GTK popups — more work than the alternatives for a worse result. Noctalia v5 resolves both constraints at once (see §3).
 >
-> **Status** — **Entirely proposed. Nothing in this plan has been executed.** No packages installed, no configs written, no services enabled beyond what archinstall already did. Phase ordering and package choices are settled; the two items marked *unverified* below are the only known soft spots.
+> **Status** — **All seven phases executed and committed** on branch `hyprland-setup` (2026-08-19). The machine runs a uwsm-managed Hyprland session with a modular Lua config, gnome-keyring, clipboard history, and Noctalia providing a full-height right-hand bar, panels, idle lock and session menu; the terminal environment is zsh + starship. Each phase's section below records what it *actually* found, which repeatedly differed from what it predicted — those corrections are the most useful part of this document. Two items remain deliberately open: the lock screen is configured but untested (testing it means locking the session), and the optional hardening in Phase 7 (`mkinitcpio-numlock`, AppArmor enforcement) was not done.
 >
 > **Working notes** — Recovery matters more than usual here: a bad Hyprland config can lock you out of the GUI. `Ctrl+Alt+F2` reaches a TTY; SDDM restarts with `sudo systemctl restart sddm`. Verify config changes with `hyprctl reload` before logging out, never after. Useful checks: `hyprctl monitors`, `hyprctl binds`, `hyprctl clients`, `systemctl --user status`, `journalctl --user -b -u <unit>`.
 >
@@ -304,13 +304,17 @@ The deferred item. Independent of everything above and cannot break the session.
 
 Cleanup, once the machine is the source of truth.
 
-1. **Delete** `arch/hyprland/config/hypr/**/*.conf` — the entire hyprlang tree. It targets a Hyprland that no longer exists and will mislead the next reader.
-2. Delete or rewrite the assets Noctalia made redundant: `waybar/`, `rofi/`, `swaync/`, `hyprpaper.conf`, and the `/home/ankit`-hardcoded helper scripts.
-3. Update `README.md` and `keybindings.md` to the Lua config and the new keybinds.
+1. **Deleted** the parked hyprlang tree (`legacy-hyprlang-config/`) — it targeted a Hyprland that no longer exists.
+2. **Deleted** what Noctalia made redundant: `config/waybar/`, `config/rofi/`, `config/swaync/`, the `hypridle.conf`/`hyprlock.conf`/`hyprpaper.conf` daemon configs, the twelve `scripts/helper-*` power and wallpaper helpers, and `themes/` (a 57-file hyprcursor conversion of Bibata that nothing linked once `setup.sh` was rewritten). All recoverable from git history.
+3. **README rewritten** for the Lua config, the uwsm session environment, the do-not-double-supervise rule, and a keybinding table.
 4. ~~Reconsider uwsm~~ — **done in Phase 1**, see §4.
-5. Optional hardening, previously listed as manual steps: `mkinitcpio-numlock`, AppArmor's `lsm=` kernel parameter.
+5. Optional hardening — `mkinitcpio-numlock` and AppArmor's `lsm=` kernel parameter — **not done**, still optional.
 
-**Acceptance:** a fresh clone plus `./arch/hyprland/install.sh` reproduces this machine, and nothing in the repo describes a Hyprland that doesn't exist.
+> **The plan was wrong about `keybindings.md`.** It is a guide to *editor* keybindings (VS Code, IntelliJ) and has nothing to do with Hyprland, so it needed no changes. The Hyprland binds had no documentation anywhere, so a keybinding table went into the README instead.
+
+> **A regression from Phase 3 surfaced here.** Rewriting `setup.sh` dropped the `link_file` calls for `brave-flags.conf` and `chromium-flags.conf`. That file contains `--password-store=gnome`, which is what makes Brave hand its passwords to gnome-keyring rather than an unencrypted basic store — so the Phase 2 keyring work was silently not reaching the browser. Restored, and verified linked. The lesson for a future rewrite: an audit of what the *old* script linked belongs in the rewrite, not only an audit of what the machine has installed.
+
+**Acceptance:** a fresh clone plus `./arch/hyprland/install.sh` reproduces this machine, and nothing in the repo describes a Hyprland that doesn't exist. **Reached** — re-running the component reports all seven config links already in place and every package present, and no script or document references a deleted path.
 
 ---
 
