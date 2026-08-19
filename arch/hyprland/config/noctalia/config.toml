@@ -56,13 +56,15 @@ end = [
 # settings; otherwise the name is read as a bare widget type. Naming this
 # instance `network` therefore reconfigures the `network` entry in `end` above
 # without changing the lane list.
-# The date sits under the time and should read as secondary to it. `color` is
-# the only styling the clock widget takes — no size or weight — so the palette
-# token does the work. Tokens rather than hex so it follows a theme change.
+# The date sits under the time: smaller via `scale`, and in the palette accent
+# so it reads as its own thing rather than dimmer text. `primary` is the same
+# token the workspace pill and window borders use, which keeps the bar coherent
+# and picks a legible colour in whatever theme is active — a hex value here
+# would drift the moment the palette changed.
 [widget.date]
 type = "clock"
 format = "{:%a %d %b}"
-color = "on_surface_variant"
+color = "primary"
 scale = 0.75
 
 [widget.network]
