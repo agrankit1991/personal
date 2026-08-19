@@ -107,6 +107,17 @@ timeout = 660.0   # a minute after locking, blank the display
 #
 # Re-render after changing the palette with `noctalia msg templates-apply`.
 
+[theme]
+# Generate the palette from the current wallpaper rather than pinning a fixed
+# one, so the desktop recolours as wallpapers rotate. Every template below is
+# re-rendered on each change, which is what carries the new colours into GTK,
+# Qt, kitty and Hyprland's borders.
+#
+# This lives here rather than only in Noctalia's own state, where
+# `color-scheme-set` writes it, so a fresh machine reproduces it.
+source = "wallpaper"
+wallpaper_scheme = "m3-content"
+
 [theme.templates]
 builtin_ids = [
     "kitty",
