@@ -57,14 +57,16 @@ end = [
 # instance `network` therefore reconfigures the `network` entry in `end` above
 # without changing the lane list.
 # The date sits under the time: smaller via `scale`, and in the palette accent
-# so it reads as its own thing rather than dimmer text. `primary` is the same
-# token the workspace pill and window borders use, which keeps the bar coherent
-# and picks a legible colour in whatever theme is active — a hex value here
-# would drift the moment the palette changed.
+# so it reads as its own thing rather than dimmer text. `secondary` rather than
+# `primary` on purpose: primary is what the workspace pill and window borders
+# already use, so the date contrasts against the bar's accent instead of
+# blending into it. A token rather than a hex value, so it resolves to a
+# legible colour in whatever palette is active instead of drifting when the
+# theme changes.
 [widget.date]
 type = "clock"
 format = "{:%a %d %b}"
-color = "primary"
+color = "secondary"
 scale = 0.75
 
 [widget.network]
