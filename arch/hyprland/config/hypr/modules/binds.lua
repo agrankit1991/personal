@@ -74,10 +74,67 @@ local function overlaps(a_start, a_end, b_start, b_end)
     return a_start < b_end and b_start < a_end
 end
 
--- Swap the active window with its neighbour in `dir`. When there is no
--- neighbour that way, a horizontal press pushes the window onto the adjacent
--- workspace and follows it, so running out of room to the left carries on into
--- workspace n-1 rather than doing nothing.
+-- Is there a tiled window neighbouring the active one in `dir`? A candidate
+-- counts only when it also overlaps on the perpendicular axis, the same
+-- constraint Hyprland's own directional search applies, so a window sitting far
+-- above and to the left does not absorb a leftward press.
+local function has_neighbour(dir)
+    local active = hl.get_active_window()
+    if not active then return false end
+    local workspace = active.workspace and active.workspace.id
+    if not workspace then return false end
+
+    local ax, ay = active.at.x, active.at.y
+    local aw, ah = active.size.x, active.size.y
+    local acx, acy = ax + aw / 2, ay + ah / 2
+
+    for _, other in ipairs(hl.get_windows()) do
+        local same_workspace = other.workspace and other.workspace.id == workspace
+        if other.address ~= active.address and same_workspace
+            and other.mapped and not other.hidden and not other.floating then
+            local ox, oy = other.at.x, other.at.y
+            local ow, oh = other.size.x, other.size.y
+            local ocx, ocy = ox + ow / 2, oy + oh / 2
+
+            local aligned_v = overlaps(ay, ay + ah, oy, oy + oh)
+            local aligned_h = overlaps(ax, ax + aw, ox, ox + ow)
+
+            if (dir == "left"  and ocx < acx and aligned_v)
+                or (dir == "right" and ocx > acx and aligned_v)
+                or (dir == "up"    and ocy < acy and aligned_h)
+                or (dir == "down"  and ocy > acy and aligned_h) then
+                return true
+            end
+        end
+    end
+    return false
+end
+
+-- Swap the active window as far as it will go in `dir`.
+--
+-- Used after a window crosses onto another workspace, to seat it against the
+-- edge it entered from. Dwindle otherwise drops the arriving window wherever
+-- the focused window's split happens to put it, which is sometimes the near
+-- side and sometimes the far side — inconsistent either way.
+--
+-- The loop is safe because each swap strictly advances the window past one
+-- neighbour, and geometry updates synchronously, so has_neighbour sees the new
+-- positions on the next iteration. The bound is a backstop against a layout
+-- where a swap silently fails and the condition never clears.
+local MAX_SWAPS = 20
+
+local function slide_to_edge(dir)
+    for _ = 1, MAX_SWAPS do
+        if not has_neighbour(dir) then return end
+        hl.dispatch(hl.dsp.window.swap({ direction = dir }))
+    end
+end
+
+-- Swap the active window with its neighbour in `dir`. When there is none, a
+-- horizontal press carries the window onto the adjacent workspace and follows
+-- it, seating it against the edge it came in through: pushed left, it arrives
+-- at the right-hand edge, so the motion reads as continuous rather than
+-- teleporting the window to the opposite side of the screen.
 --
 -- Bound as a plain Lua function rather than a dispatcher, which hl.bind accepts
 -- alongside HL.Dispatcher values. Hyprland's swap dispatcher reports "no window
@@ -90,45 +147,22 @@ local WORKSPACE_MIN, WORKSPACE_MAX = 1, 10
 
 local function swap_or_push(dir)
     return function()
-        local active = hl.get_active_window()
-        if not active then return end
-        local workspace = active.workspace and active.workspace.id
-        if not workspace then return end
-
-        local ax, ay = active.at.x, active.at.y
-        local aw, ah = active.size.x, active.size.y
-        local acx, acy = ax + aw / 2, ay + ah / 2
-
-        for _, other in ipairs(hl.get_windows()) do
-            local same_workspace = other.workspace and other.workspace.id == workspace
-            if other.address ~= active.address and same_workspace
-                and other.mapped and not other.hidden and not other.floating then
-                local ox, oy = other.at.x, other.at.y
-                local ow, oh = other.size.x, other.size.y
-                local ocx, ocy = ox + ow / 2, oy + oh / 2
-
-                local aligned_v = overlaps(ay, ay + ah, oy, oy + oh)
-                local aligned_h = overlaps(ax, ax + aw, ox, ox + ow)
-
-                local is_neighbour =
-                    (dir == "left"  and ocx < acx and aligned_v)
-                    or (dir == "right" and ocx > acx and aligned_v)
-                    or (dir == "up"    and ocy < acy and aligned_h)
-                    or (dir == "down"  and ocy > acy and aligned_h)
-
-                if is_neighbour then
-                    return hl.dispatch(hl.dsp.window.swap({ direction = dir }))
-                end
-            end
+        if has_neighbour(dir) then
+            return hl.dispatch(hl.dsp.window.swap({ direction = dir }))
         end
 
         local step = (dir == "left" and -1) or (dir == "right" and 1) or nil
         if not step then return end
 
+        local active = hl.get_active_window()
+        local workspace = active and active.workspace and active.workspace.id
+        if not workspace then return end
+
         local target = workspace + step
-        if target >= WORKSPACE_MIN and target <= WORKSPACE_MAX then
-            hl.dispatch(hl.dsp.window.move({ workspace = target }))
-        end
+        if target < WORKSPACE_MIN or target > WORKSPACE_MAX then return end
+
+        hl.dispatch(hl.dsp.window.move({ workspace = target }))
+        slide_to_edge(dir == "left" and "right" or "left")
     end
 end
 
