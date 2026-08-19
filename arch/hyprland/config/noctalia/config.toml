@@ -63,6 +63,7 @@ end = [
 type = "clock"
 format = "{:%a %d %b}"
 color = "on_surface_variant"
+scale = 0.75
 
 [widget.network]
 type = "network"
