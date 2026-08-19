@@ -23,7 +23,8 @@
 -- ~/.config/uwsm/env, so a default changes in one place for keybinds, shell and
 -- xdg-open together.
 
-local apps    = require("modules.apps")
+local apps      = require("modules.apps")
+local looknfeel = require("modules.looknfeel")
 local mainMod = "SUPER"
 
 -- Noctalia panels are driven over its IPC socket, with a fallback for the plain
@@ -130,6 +131,23 @@ local function slide_to_edge(dir)
     end
 end
 
+-- Run `fn` with window movement animations off, then restore them.
+--
+-- Crossing a workspace is two steps — land the window, then slide it to the
+-- edge — and animating both means watching it appear in dwindle's chosen spot
+-- and then shuffle sideways. Suppressing the `windows` leaf collapses that into
+-- the window simply being where it belongs on arrival. The `workspaces` leaf is
+-- untouched, so the workspace transition itself still animates.
+--
+-- pcall guarantees the restore: leaking a disabled animation because a dispatch
+-- errored would silently degrade every later window movement.
+local function without_window_animation(fn)
+    hl.animation({ leaf = "windows", enabled = false })
+    local ok, err = pcall(fn)
+    hl.animation(looknfeel.window_animation)
+    if not ok then error(err) end
+end
+
 -- Swap the active window with its neighbour in `dir`. When there is none, a
 -- horizontal press carries the window onto the adjacent workspace and follows
 -- it, seating it against the edge it came in through: pushed left, it arrives
@@ -161,8 +179,10 @@ local function swap_or_push(dir)
         local target = workspace + step
         if target < WORKSPACE_MIN or target > WORKSPACE_MAX then return end
 
-        hl.dispatch(hl.dsp.window.move({ workspace = target }))
-        slide_to_edge(dir == "left" and "right" or "left")
+        without_window_animation(function()
+            hl.dispatch(hl.dsp.window.move({ workspace = target }))
+            slide_to_edge(dir == "left" and "right" or "left")
+        end)
     end
 end
 
