@@ -141,7 +141,9 @@ source = "builtin"
 [theme.templates]
 builtin_ids = [
     "kitty",
-    "starship",
+    # "starship" is deliberately absent. The prompt keeps its own catppuccin
+    # palette; the template would rewrite starship.toml on every palette change,
+    # replacing that with generated colours.
     "btop",
     "gtk3",
     "gtk4",
