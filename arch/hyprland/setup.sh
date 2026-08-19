@@ -37,6 +37,7 @@ install_hyprland_component() {
     _install_hypr_editor_theme
     _install_hypr_disk_mounting
     _install_hypr_keyring
+    _install_hypr_login_theme
     _install_hypr_login_manager
     _install_hypr_user_services
 
@@ -246,6 +247,43 @@ _install_hypr_keyring() {
     # gnome-keyring puts pam_gnome_keyring.so on disk, which activates them,
     # and the login keyring is then created and unlocked at the next sign-in.
     log_success "Keyring PAM integration ships with sddm — no edit needed"
+}
+
+# Login screen: the astronaut theme with a Rosé Pine variant matching the
+# desktop palette.
+#
+# Three system files have to be touched, and two of them belong to the theme
+# package, so a package upgrade reverts them and re-running this restores them:
+#   Themes/rose-pine.conf   the variant itself
+#   Backgrounds/login.jpg   the greeter runs as the sddm user and cannot read
+#                           $HOME, so the image has to live somewhere it can
+#   metadata.desktop        the theme selects its variant through ConfigFile=,
+#                           there is no per-user override
+#
+# Preview without logging out:
+#   sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/sddm-astronaut-theme
+_install_hypr_login_theme() {
+    local theme_dir="/usr/share/sddm/themes/sddm-astronaut-theme"
+    local src_dir
+    src_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/config/sddm"
+
+    if [ ! -d "$theme_dir" ]; then
+        log_warn "sddm-astronaut-theme not installed; skipping login theme"
+        return 0
+    fi
+
+    sudo install -Dm644 "$src_dir/rose-pine.conf" "$theme_dir/Themes/rose-pine.conf"
+    sudo sed -i 's|^ConfigFile=.*|ConfigFile=Themes/rose-pine.conf|' "$theme_dir/metadata.desktop"
+
+    local wallpaper="$HOME/Pictures/Wallpapers/Dark/painting-girl-sitting-hill-overlooking-city.jpg"
+    if [ -f "$wallpaper" ]; then
+        sudo install -Dm644 "$wallpaper" "$theme_dir/Backgrounds/login.jpg"
+    else
+        log_warn "Login background not found; the theme keeps its shipped image."
+    fi
+
+    sudo install -Dm644 "$src_dir/theme.conf" /etc/sddm.conf.d/theme.conf
+    log_success "Login screen themed (Rosé Pine)"
 }
 
 _install_hypr_login_manager() {

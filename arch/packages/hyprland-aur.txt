@@ -14,3 +14,7 @@ adw-gtk-theme-git
 # rather than read at runtime, which is why this is a build step in setup.sh
 # rather than a setting.
 papirus-folders
+
+# Login screen theme. Qt6-native, which matters: sddm here is built against
+# qt6-base, and the older Qt5 themes such as Sugar Candy will not load.
+sddm-astronaut-theme
