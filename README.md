@@ -189,7 +189,7 @@ config's built-in defaults there.
 | `SPACE` / `ESCAPE` / `L` | launcher, session menu, lock |
 | `W` / `T` / `SHIFT+F` | close, toggle floating, fullscreen |
 | arrows | move focus |
-| `SHIFT`+arrows | swap window with its neighbour |
+| `SHIFT`+arrows | swap window with its neighbour; left/right with no neighbour pushes it to the adjacent workspace and follows |
 | `ALT`+arrows | move window into the group that way |
 | `minus` / `equal` (`+SHIFT`) | resize width (height) |
 | `1`–`0` | switch workspace; `+SHIFT` move window, `+SHIFT+ALT` move silently |

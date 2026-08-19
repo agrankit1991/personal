@@ -67,14 +67,77 @@ hl.bind("CTRL + ALT + DELETE", hl.dsp.exec_cmd(
 
 ------------------------------------------------------------ focus / move ----
 
-local directions = { left = "left", right = "right", up = "up", down = "down" }
-for key, dir in pairs(directions) do
-    hl.bind(mainMod .. " + " .. key,
+-- Do two ranges overlap? Used to ignore windows that sit in the requested
+-- direction but do not actually line up with the active one — the same
+-- constraint Hyprland's own directional search applies.
+local function overlaps(a_start, a_end, b_start, b_end)
+    return a_start < b_end and b_start < a_end
+end
+
+-- Swap the active window with its neighbour in `dir`. When there is no
+-- neighbour that way, a horizontal press pushes the window onto the adjacent
+-- workspace and follows it, so running out of room to the left carries on into
+-- workspace n-1 rather than doing nothing.
+--
+-- Bound as a plain Lua function rather than a dispatcher, which hl.bind accepts
+-- alongside HL.Dispatcher values. Hyprland's swap dispatcher reports "no window
+-- to swap with" only as a log line, so the edge has to be detected here instead
+-- of by inspecting a return value.
+--
+-- Vertical presses deliberately have no fallback: workspaces are a linear
+-- sequence, so "up" has no workspace to mean.
+local WORKSPACE_MIN, WORKSPACE_MAX = 1, 10
+
+local function swap_or_push(dir)
+    return function()
+        local active = hl.get_active_window()
+        if not active then return end
+        local workspace = active.workspace and active.workspace.id
+        if not workspace then return end
+
+        local ax, ay = active.at.x, active.at.y
+        local aw, ah = active.size.x, active.size.y
+        local acx, acy = ax + aw / 2, ay + ah / 2
+
+        for _, other in ipairs(hl.get_windows()) do
+            local same_workspace = other.workspace and other.workspace.id == workspace
+            if other.address ~= active.address and same_workspace
+                and other.mapped and not other.hidden and not other.floating then
+                local ox, oy = other.at.x, other.at.y
+                local ow, oh = other.size.x, other.size.y
+                local ocx, ocy = ox + ow / 2, oy + oh / 2
+
+                local aligned_v = overlaps(ay, ay + ah, oy, oy + oh)
+                local aligned_h = overlaps(ax, ax + aw, ox, ox + ow)
+
+                local is_neighbour =
+                    (dir == "left"  and ocx < acx and aligned_v)
+                    or (dir == "right" and ocx > acx and aligned_v)
+                    or (dir == "up"    and ocy < acy and aligned_h)
+                    or (dir == "down"  and ocy > acy and aligned_h)
+
+                if is_neighbour then
+                    return hl.dispatch(hl.dsp.window.swap({ direction = dir }))
+                end
+            end
+        end
+
+        local step = (dir == "left" and -1) or (dir == "right" and 1) or nil
+        if not step then return end
+
+        local target = workspace + step
+        if target >= WORKSPACE_MIN and target <= WORKSPACE_MAX then
+            hl.dispatch(hl.dsp.window.move({ workspace = target }))
+        end
+    end
+end
+
+for _, dir in ipairs({ "left", "right", "up", "down" }) do
+    hl.bind(mainMod .. " + " .. dir,
         hl.dsp.focus({ direction = dir }), { desc = "Focus " .. dir })
-    -- The binding that prompted this rewrite.
-    hl.bind(mainMod .. " + SHIFT + " .. key,
-        hl.dsp.window.swap({ direction = dir }), { desc = "Swap window " .. dir })
-    hl.bind(mainMod .. " + ALT + " .. key,
+    hl.bind(mainMod .. " + SHIFT + " .. dir,
+        swap_or_push(dir), { desc = "Swap window " .. dir .. " (or push to next workspace)" })
+    hl.bind(mainMod .. " + ALT + " .. dir,
         hl.dsp.group.move_window({ direction = dir }), { desc = "Move into group " .. dir })
 end
 
