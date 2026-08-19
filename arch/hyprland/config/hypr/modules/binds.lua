@@ -122,13 +122,26 @@ end
 -- neighbour, and geometry updates synchronously, so has_neighbour sees the new
 -- positions on the next iteration. The bound is a backstop against a layout
 -- where a swap silently fails and the condition never clears.
-local MAX_SWAPS = 20
+local MAX_STEPS = 20
+
+-- Repeat `make_dispatcher` in `dir` until nothing lies that way. Terminates
+-- because each step moves the active window (or the focus) strictly past one
+-- neighbour, and geometry updates synchronously, so has_neighbour sees the new
+-- state on the next iteration. The bound is a backstop for a layout where a
+-- step fails silently and the condition never clears.
+local function walk_to_edge(dir, make_dispatcher)
+    for _ = 1, MAX_STEPS do
+        if not has_neighbour(dir) then return end
+        hl.dispatch(make_dispatcher(dir))
+    end
+end
 
 local function slide_to_edge(dir)
-    for _ = 1, MAX_SWAPS do
-        if not has_neighbour(dir) then return end
-        hl.dispatch(hl.dsp.window.swap({ direction = dir }))
-    end
+    walk_to_edge(dir, function(d) return hl.dsp.window.swap({ direction = d }) end)
+end
+
+local function focus_to_edge(dir)
+    walk_to_edge(dir, function(d) return hl.dsp.focus({ direction = d }) end)
 end
 
 -- Run `fn` with window movement animations off, then restore them.
@@ -163,32 +176,69 @@ end
 -- sequence, so "up" has no workspace to mean.
 local WORKSPACE_MIN, WORKSPACE_MAX = 1, 10
 
+-- The workspace one step along `dir`, or nil when the direction is vertical or
+-- the step would leave the range the number keys cover.
+local function adjacent_workspace(dir)
+    local step = (dir == "left" and -1) or (dir == "right" and 1) or nil
+    if not step then return nil end
+
+    local active = hl.get_active_window()
+    local current = active and active.workspace and active.workspace.id
+    if not current then
+        -- An empty workspace has no active window to ask.
+        local workspace = hl.get_active_workspace()
+        current = workspace and workspace.id
+    end
+    if not current then return nil end
+
+    local target = current + step
+    if target < WORKSPACE_MIN or target > WORKSPACE_MAX then return nil end
+    return target
+end
+
+-- The edge a window or the focus arrives at, having travelled in `dir`: going
+-- left, you come in from the right.
+local function entering_edge(dir)
+    return dir == "left" and "right" or "left"
+end
+
 local function swap_or_push(dir)
     return function()
         if has_neighbour(dir) then
             return hl.dispatch(hl.dsp.window.swap({ direction = dir }))
         end
 
-        local step = (dir == "left" and -1) or (dir == "right" and 1) or nil
-        if not step then return end
-
-        local active = hl.get_active_window()
-        local workspace = active and active.workspace and active.workspace.id
-        if not workspace then return end
-
-        local target = workspace + step
-        if target < WORKSPACE_MIN or target > WORKSPACE_MAX then return end
+        local target = adjacent_workspace(dir)
+        if not target then return end
 
         without_window_animation(function()
             hl.dispatch(hl.dsp.window.move({ workspace = target }))
-            slide_to_edge(dir == "left" and "right" or "left")
+            slide_to_edge(entering_edge(dir))
         end)
+    end
+end
+
+-- Focus the neighbour in `dir`, or cross to the adjacent workspace when there
+-- is none, landing on the window nearest the edge you came in through so the
+-- movement stays continuous. No animation suppression here: nothing is being
+-- rearranged, only focused.
+local function focus_or_switch(dir)
+    return function()
+        if has_neighbour(dir) then
+            return hl.dispatch(hl.dsp.focus({ direction = dir }))
+        end
+
+        local target = adjacent_workspace(dir)
+        if not target then return end
+
+        hl.dispatch(hl.dsp.focus({ workspace = target }))
+        focus_to_edge(entering_edge(dir))
     end
 end
 
 for _, dir in ipairs({ "left", "right", "up", "down" }) do
     hl.bind(mainMod .. " + " .. dir,
-        hl.dsp.focus({ direction = dir }), { desc = "Focus " .. dir })
+        focus_or_switch(dir), { desc = "Focus " .. dir .. " (or cross to next workspace)" })
     hl.bind(mainMod .. " + SHIFT + " .. dir,
         swap_or_push(dir), { desc = "Swap window " .. dir .. " (or push to next workspace)" })
     hl.bind(mainMod .. " + ALT + " .. dir,

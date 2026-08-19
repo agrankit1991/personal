@@ -188,7 +188,7 @@ config's built-in defaults there.
 | `RETURN` / `F` / `B` / `E` | terminal, file manager, browser, editor |
 | `SPACE` / `ESCAPE` / `L` | launcher, session menu, lock |
 | `W` / `T` / `SHIFT+F` | close, toggle floating, fullscreen |
-| arrows | move focus |
+| arrows | move focus; left/right with nothing that way crosses to the adjacent workspace |
 | `SHIFT`+arrows | swap window with its neighbour; left/right with no neighbour pushes it to the adjacent workspace and follows |
 | `ALT`+arrows | move window into the group that way |
 | `minus` / `equal` (`+SHIFT`) | resize width (height) |
