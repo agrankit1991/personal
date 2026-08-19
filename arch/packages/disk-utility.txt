@@ -1,3 +1,15 @@
-gnome-disk-utility
-dosfstools
+# Filesystem support for external drives. Without these, udisks can see a
+# partition and still refuse to mount it, and the failure looks identical to a
+# permissions problem despite being a missing driver.
+
+# NTFS — what most external drives ship formatted as.
 ntfs-3g
+
+# exFAT — standard on large USB media.
+exfatprogs
+
+# FAT32 — USB sticks and EFI partitions.
+dosfstools
+
+# GUI for partitioning and SMART data.
+gnome-disk-utility

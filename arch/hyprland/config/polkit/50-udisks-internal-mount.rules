@@ -1,0 +1,28 @@
+// Let wheel members mount internal disks from the file manager without a
+// password prompt.
+//
+// udisks classifies fixed SATA and NVMe disks as system-internal
+// (HintSystem=true) and the shipped policy requires admin authentication for
+// those, unlike removable media, which any active local session may mount
+// freely. On a machine with secondary data disks that means an authentication
+// prompt every time one is opened — or, when nothing answers the prompt, a bare
+// "failed to mount" with no explanation.
+//
+// This grants nothing wheel does not already have through sudo; it removes a
+// prompt, not a restriction. Confined to local, active sessions so that a
+// remote or switched-away login gains nothing.
+polkit.addRule(function (action, subject) {
+    var allowed = [
+        "org.freedesktop.udisks2.filesystem-mount-system",
+        "org.freedesktop.udisks2.filesystem-unmount-others",
+        "org.freedesktop.udisks2.eject-media-system",
+        "org.freedesktop.udisks2.power-off-drive-system"
+    ];
+
+    if (allowed.indexOf(action.id) !== -1 &&
+        subject.isInGroup("wheel") &&
+        subject.local &&
+        subject.active) {
+        return polkit.Result.YES;
+    }
+});

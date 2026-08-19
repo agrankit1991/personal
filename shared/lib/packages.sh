@@ -16,9 +16,15 @@ read_package_list() {
     PACKAGE_LIST=()
     local line
     while IFS= read -r line || [ -n "$line" ]; do
-        case "$line" in
-            ''|'#'*) continue ;;
-        esac
+        # Strip a trailing comment and surrounding whitespace before the empty
+        # check, so a line that is only a comment collapses to nothing. Without
+        # this, "pkg  # why" reached the package manager verbatim as one
+        # impossible package name — a quiet trap in a file format that invites
+        # annotating entries.
+        line="${line%%#*}"
+        line="${line#"${line%%[![:space:]]*}"}"
+        line="${line%"${line##*[![:space:]]}"}"
+        [ -z "$line" ] && continue
         PACKAGE_LIST+=("$line")
     done < "$file"
 }
