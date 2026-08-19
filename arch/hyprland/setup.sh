@@ -159,7 +159,7 @@ _install_hypr_editor_theme() {
 
     [ -d "$ext_dir/themes" ] || return 0
 
-    cat >"$ext_dir/package.json" <<'"'"'JSON'"'"'
+    cat >"$ext_dir/package.json" <<'JSON'
 {
   "name": "noctaliatheme",
   "displayName": "Noctalia Theme",
