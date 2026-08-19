@@ -31,6 +31,7 @@ install_hyprland_component() {
 
     _install_hypr_config
     _install_hypr_shell
+    _install_hypr_icons
     _install_hypr_qt_theme
     _install_hypr_keyring
     _install_hypr_login_manager
@@ -100,6 +101,24 @@ _install_hypr_shell() {
 # and a hardcoded username is exactly what made the previous Hyprland config
 # unusable on this machine. It is generated instead. The palette it points at is
 # rendered by Noctalia's `qt` template.
+# Papirus, with folders recoloured to the palette accent.
+#
+# papirus-folders rewrites the icon files under /usr/share/icons in place, so
+# the colour does not survive a papirus-icon-theme upgrade — re-running this
+# script restores it. That is also why it needs root for a purely cosmetic
+# change.
+#
+# Noctalia's GTK template sets gtk-theme and colour-scheme but not the icon
+# theme, so that is set here.
+_install_hypr_icons() {
+    log_info "Applying icon theme..."
+    sudo papirus-folders -C yellow -t Papirus-Dark >/dev/null
+    if command -v gsettings >/dev/null 2>&1; then
+        gsettings set org.gnome.desktop.interface icon-theme Papirus-Dark
+    fi
+    log_success "Papirus-Dark with accent-coloured folders"
+}
+
 _install_hypr_qt_theme() {
     local qt_dir="$HOME/.config/qt6ct"
     mkdir -p "$qt_dir/colors"
@@ -107,7 +126,7 @@ _install_hypr_qt_theme() {
 [Appearance]
 custom_palette=true
 color_scheme_path=$qt_dir/colors/noctalia.conf
-icon_theme=Adwaita
+icon_theme=Papirus-Dark
 standard_dialogs=default
 style=Fusion
 EOF

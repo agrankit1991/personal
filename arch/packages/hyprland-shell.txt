@@ -19,3 +19,8 @@ power-profiles-daemon
 # light palette regardless of what the rest of the desktop is doing. qt5ct is
 # not installed: nothing here links against Qt5.
 qt6ct
+
+# Icon theme. Adwaita's folders are blue regardless of the colour scheme, which
+# reads as off-palette on a themed desktop; Papirus ships a dark variant and its
+# folders can be recoloured to the accent (see setup.sh).
+papirus-icon-theme

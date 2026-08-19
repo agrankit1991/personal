@@ -9,3 +9,8 @@
 # logging "not found, skipping" otherwise, which is a quiet way to end up with a
 # half-applied theme.
 adw-gtk-theme-git
+
+# Recolours Papirus folders. The colour is baked into the installed icon files
+# rather than read at runtime, which is why this is a build step in setup.sh
+# rather than a setting.
+papirus-folders
