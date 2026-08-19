@@ -18,7 +18,15 @@ source "$ZSH/oh-my-zsh.sh"
 
 eval "$(zoxide init zsh)"
 eval "$(starship init zsh)"
-# Guarded because mise comes from the dev-tools component, not this one. Without
-# the guard, a machine with the terminal environment but no dev tools prints an
-# error on every single shell start.
-[[ -x "$HOME/.local/bin/mise" ]] && eval "$("$HOME/.local/bin/mise" activate zsh)"
+# mise comes from the dev-tools component, not this one, and where it lives
+# depends on how it got installed: the package manager puts it in /usr/bin,
+# while upstream's curl installer drops it in ~/.local/bin. Resolve it instead
+# of assuming a path — hardcoding ~/.local/bin meant mise silently stopped
+# activating the moment it was installed from a package, leaving its toolchains
+# off PATH with no error to explain why. Absent entirely, this is a no-op, so a
+# terminal-only machine does not error on every shell start.
+if command -v mise >/dev/null 2>&1; then
+    eval "$(mise activate zsh)"
+elif [[ -x "$HOME/.local/bin/mise" ]]; then
+    eval "$("$HOME/.local/bin/mise" activate zsh)"
+fi

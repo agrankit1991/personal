@@ -1,6 +1,12 @@
 docker
 docker-compose
 
+# Version manager for the toolchains in shared/packages/mise-tools.txt.
+# Packaged here rather than left to shared/install-mise.sh's curl installer,
+# which drops an unmanaged binary in ~/.local/bin that never updates with the
+# system. That script runs after this list and skips when mise is present.
+mise
+
 # Moved here from terminal-extra.txt: a language toolchain is a dev tool, not a
 # terminal utility, and at roughly 500 MiB it does not belong in a list that
 # every desktop install pulls in.

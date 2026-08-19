@@ -1,1 +1,7 @@
+# GUI apps available as plain pacman packages.
 zed
+
+# Packaged in extra, so it does not need the flatpak route the rest of
+# apps-flatpak.txt uses — that would mean installing flatpak plus a runtime for
+# an application Arch already ships.
+obsidian
