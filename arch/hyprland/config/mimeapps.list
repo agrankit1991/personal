@@ -1,0 +1,48 @@
+# Default applications, by MIME type.
+#
+# Thunar, the browser and the editors all rewrite this file when you pick
+# "open with → always", which is why it is linked from the repo rather than
+# copied: the change lands in version control instead of being lost on the next
+# install. Expect diffs here that you did not type.
+#
+# Worth stating because it was wrong before this file existed: without an
+# explicit default, the desktop file chosen for a type is effectively
+# arbitrary — folders were opening in the music player, and images in the
+# browser.
+
+[Default Applications]
+inode/directory=thunar.desktop
+
+image/png=org.gnome.Loupe.desktop
+image/jpeg=org.gnome.Loupe.desktop
+image/gif=org.gnome.Loupe.desktop
+image/webp=org.gnome.Loupe.desktop
+image/bmp=org.gnome.Loupe.desktop
+image/tiff=org.gnome.Loupe.desktop
+image/avif=org.gnome.Loupe.desktop
+image/heif=org.gnome.Loupe.desktop
+image/x-icon=org.gnome.Loupe.desktop
+image/svg+xml=org.gnome.Loupe.desktop
+
+video/mp4=mpv.desktop
+video/x-matroska=mpv.desktop
+video/webm=mpv.desktop
+video/quicktime=mpv.desktop
+video/x-msvideo=mpv.desktop
+video/mpeg=mpv.desktop
+video/3gpp=mpv.desktop
+video/x-flv=mpv.desktop
+
+audio/mpeg=io.bassi.Amberol.desktop
+audio/flac=io.bassi.Amberol.desktop
+audio/ogg=io.bassi.Amberol.desktop
+audio/opus=io.bassi.Amberol.desktop
+audio/wav=io.bassi.Amberol.desktop
+audio/x-wav=io.bassi.Amberol.desktop
+audio/mp4=io.bassi.Amberol.desktop
+audio/aac=io.bassi.Amberol.desktop
+audio/x-m4a=io.bassi.Amberol.desktop
+audio/x-vorbis+ogg=io.bassi.Amberol.desktop
+
+# Registered by claude-code; kept so its links keep working.
+x-scheme-handler/claude-cli=claude-code-url-handler.desktop

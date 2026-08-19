@@ -31,6 +31,7 @@ install_hyprland_component() {
 
     _install_hypr_config
     _install_hypr_shell
+    _install_hypr_media
     _install_hypr_icons
     _install_hypr_qt_theme
     _install_hypr_disk_mounting
@@ -67,6 +68,11 @@ _install_hypr_config() {
     # than a setting because the choice must be made before the browser starts.
     link_file "$src_dir/brave-flags.conf" "$HOME/.config/brave-flags.conf"
     link_file "$src_dir/chromium-flags.conf" "$HOME/.config/chromium-flags.conf"
+
+    # Default applications per MIME type. Linked rather than copied because file
+    # managers and browsers rewrite it on "open with -> always", and the change
+    # is worth keeping.
+    link_file "$src_dir/mimeapps.list" "$HOME/.config/mimeapps.list"
 
     mkdir -p "$HOME/Pictures/Screenshots"
 }
@@ -111,6 +117,25 @@ _install_hypr_shell() {
 #
 # Noctalia's GTK template sets gtk-theme and colour-scheme but not the icon
 # theme, so that is set here.
+# Media players and thumbnailers.
+_install_hypr_media() {
+    local repo_root
+    repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+    read_package_list "$repo_root/arch/packages/hyprland-media.txt"
+    install_pkg "${PACKAGE_LIST[@]}"
+
+    # tumbler loads its format plugins once, at start, and is D-Bus activated —
+    # so a daemon already running when a thumbnailer is installed keeps handing
+    # out generic icons until something restarts it. Nothing will, and the
+    # result looks like thumbnails that simply do not work.
+    # -x matches the process name, not the command line. `pkill -f tumblerd`
+    # also matches this very script, whose arguments contain that word, so the
+    # installer would terminate itself partway through.
+    pkill -x tumblerd >/dev/null 2>&1 || true
+
+    log_success "Media applications and thumbnailers installed"
+}
+
 _install_hypr_icons() {
     log_info "Applying icon theme..."
     sudo papirus-folders -C yellow -t Papirus-Dark >/dev/null

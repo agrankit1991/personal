@@ -1,0 +1,23 @@
+# Media applications and thumbnailing.
+
+# Images. GTK4/libadwaita, so the GTK templates theme it.
+loupe
+
+# Video. Uses the ffmpeg already installed rather than a second codec stack,
+# which is why it costs almost nothing here.
+mpv
+
+# Music. GTK4/libadwaita. Pulls gst-plugins-base and -good as hard deps, which
+# cover FLAC, Vorbis and WAV.
+amberol
+
+# MP3 and AAC for GStreamer, routed through ffmpeg. The alternative was the
+# full gst-plugins-bad/ugly set: 52 packages against this one.
+gst-libav
+
+# Thumbnailers. tumbler loads a plugin per format and silently produces a
+# generic icon when the backing library is missing.
+ffmpegthumbnailer
+poppler-glib
+libgsf
+libopenraw
