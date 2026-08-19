@@ -41,6 +41,15 @@ install_git() {
     git config --global core.excludesfile "$HOME/.config/git/.gitignore"
     git config --global commit.template "$HOME/.config/git/.gitmessage"
 
+    # Without a helper, every HTTPS push asks for a token again. macOS passes
+    # osxkeychain explicitly; on Linux, git ships a libsecret helper that stores
+    # credentials in whatever implements the Secret Service — gnome-keyring
+    # here — so prefer it when present rather than leaving credentials unstored
+    # or, worse, in a plaintext credential store.
+    if [ -z "$credential_helper" ] && [ -x /usr/lib/git-core/git-credential-libsecret ]; then
+        credential_helper="/usr/lib/git-core/git-credential-libsecret"
+    fi
+
     if [ -n "$credential_helper" ]; then
         git config --global credential.helper "$credential_helper"
     fi
