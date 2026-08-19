@@ -31,6 +31,7 @@ install_hyprland_component() {
 
     _install_hypr_config
     _install_hypr_shell
+    _install_hypr_qt_theme
     _install_hypr_keyring
     _install_hypr_login_manager
     _install_hypr_user_services
@@ -91,6 +92,25 @@ _install_hypr_shell() {
         sudo usermod -aG i2c "$USER"
         log_warn "Added to the i2c group — monitor brightness works after the next login."
     fi
+}
+
+# qt6ct reads its colour scheme by absolute path, so unlike every other config
+# here this file cannot be symlinked out of the repo — the path embeds $HOME,
+# and a hardcoded username is exactly what made the previous Hyprland config
+# unusable on this machine. It is generated instead. The palette it points at is
+# rendered by Noctalia's `qt` template.
+_install_hypr_qt_theme() {
+    local qt_dir="$HOME/.config/qt6ct"
+    mkdir -p "$qt_dir/colors"
+    cat >"$qt_dir/qt6ct.conf" <<EOF
+[Appearance]
+custom_palette=true
+color_scheme_path=$qt_dir/colors/noctalia.conf
+icon_theme=breeze-dark
+standard_dialogs=default
+style=Fusion
+EOF
+    log_success "qt6ct pointed at the Noctalia palette"
 }
 
 _install_hypr_keyring() {

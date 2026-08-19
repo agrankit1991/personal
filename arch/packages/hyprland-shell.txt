@@ -14,3 +14,8 @@ ddcutil
 
 # Backs Noctalia's power-profile widget.
 power-profiles-daemon
+
+# Platform theme for Qt applications. Without it they fall back to Qt's own
+# light palette regardless of what the rest of the desktop is doing. qt5ct is
+# not installed: nothing here links against Qt5.
+qt6ct

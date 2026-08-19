@@ -35,6 +35,11 @@ export __GLX_VENDOR_LIBRARY_NAME=nvidia
 # trailing '*' would otherwise glob against the working directory.
 export GDK_BACKEND="wayland,x11,*"
 export QT_QPA_PLATFORM="wayland;xcb"
+
+# Route Qt applications through qt6ct so they pick up the palette Noctalia
+# renders, instead of defaulting to Qt's own light theme. Nothing here links
+# against Qt5, so no qt5ct counterpart is set.
+export QT_QPA_PLATFORMTHEME=qt6ct
 export SDL_VIDEODRIVER=wayland
 export MOZ_ENABLE_WAYLAND=1
 export ELECTRON_OZONE_PLATFORM_HINT=wayland

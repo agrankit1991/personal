@@ -93,9 +93,10 @@ timeout = 660.0   # a minute after locking, blank the display
 # themed by hand. Noctalia renders a colour file per target and, where needed,
 # adds a single include line to that app's own config.
 #
-# Only targets that are actually installed are listed. `qt` is deliberately
-# absent: it writes into qt5ct/qt6ct colour directories, and neither is
-# installed, so it would render files nothing reads.
+# Only targets that are actually installed are listed. The `qt` template writes
+# into both qt5ct and qt6ct colour directories; only qt6ct is installed here,
+# since nothing on this system links against Qt5, so the qt5ct copy is simply
+# never read.
 #
 # Two of these touch files tracked in this repo, on purpose and idempotently:
 #   starship  inserts a marked palette block into shared/config/starship.toml
@@ -115,4 +116,5 @@ builtin_ids = [
     "gtk4",
     "kcolorscheme",
     "hyprland",
+    "qt",
 ]
