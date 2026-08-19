@@ -13,9 +13,14 @@ sync_pacman() {
     sudo pacman -Syu --noconfirm
 }
 
+# --asexplicit matters as much as --needed here. Without it, a package that
+# happened to arrive earlier as somebody else's dependency stays marked as one
+# even though this repo now names it directly, and `pacman -Rs` on an unrelated
+# package will happily take it away. Not hypothetical: removing dolphin came one
+# command away from taking ripgrep with it.
 install_pkg() {
     log_info "Installing (pacman): $*"
-    sudo pacman -S --needed --noconfirm "$@"
+    sudo pacman -S --needed --asexplicit --noconfirm "$@"
 }
 
 # The mirror image of install_pkg: -Rns also drops deps the removed package

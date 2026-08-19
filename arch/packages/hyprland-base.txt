@@ -13,9 +13,19 @@ xdg-user-dirs
 # they still serve the plain (non-uwsm) recovery session, which Noctalia does
 # not run in.
 kitty
-dolphin
 wofi
 dunst
+
+# File manager. Thunar rather than dolphin: dolphin is a KDE application and
+# resolves colours through KColorScheme, so it follows neither qt6ct nor the
+# kdeglobals scheme Noctalia writes, and theming it would mean pulling breeze
+# and plasma-integration — 75 packages. Thunar is GTK and is themed by the
+# gtk3/gtk4 templates already in use.
+thunar
+thunar-volman
+thunar-archive-plugin
+gvfs
+tumbler
 
 # Authentication prompts for privileged GUI actions. Started by XDG autostart
 # under uwsm, not by the compositor.

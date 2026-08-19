@@ -14,5 +14,5 @@ return {
     browser      = os.getenv("BROWSER")      or "brave",
     editor       = os.getenv("EDITOR")       or "nvim",
     gui_editor   = os.getenv("GUI_EDITOR")   or "code",
-    file_manager = os.getenv("FILE_MANAGER") or "dolphin",
+    file_manager = os.getenv("FILE_MANAGER") or "thunar",
 }

@@ -52,10 +52,6 @@ _install_hypr_config() {
     link_dir "$src_dir/hypr" "$HOME/.config/hypr"
     link_dir "$src_dir/uwsm" "$HOME/.config/uwsm"
 
-    # XDG autostart overrides. Currently one entry, suppressing baloo_file:
-    # dolphin depends on baloo, and uwsm activates XDG autostart, so without
-    # this the KDE file indexer starts crawling $HOME on every login.
-    link_dir "$src_dir/autostart" "$HOME/.config/autostart"
     link_dir "$src_dir/noctalia" "$HOME/.config/noctalia"
 
     # Linked as a single file, not a directory: systemd writes its own .wants
@@ -106,7 +102,7 @@ _install_hypr_qt_theme() {
 [Appearance]
 custom_palette=true
 color_scheme_path=$qt_dir/colors/noctalia.conf
-icon_theme=breeze-dark
+icon_theme=Adwaita
 standard_dialogs=default
 style=Fusion
 EOF
