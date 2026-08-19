@@ -193,6 +193,14 @@ config's built-in defaults there.
 | `ALT`+arrows | move window into the group that way |
 | `minus` / `equal` (`+SHIFT`) | resize width (height) |
 | `1`–`0` | switch workspace; `+SHIFT` move window, `+SHIFT+ALT` move silently |
+
+Workspaces 1–5 are persistent, so the bar shows a stable row rather than one
+that grows and shrinks with your windows. Beyond five they are created on
+demand: moving a window past the last one brings the next into being, and it
+disappears again when emptied. Crossing the edge is asymmetric for this reason —
+moving a window to workspace 6 is a reason to create it, whereas merely looking
+that way is not, so focus stops at the last workspace that exists rather than
+stranding you on a blank screen.
 | `TAB` / `SHIFT+TAB` / `CTRL+TAB` | next, previous, last-used workspace |
 | `SHIFT+ALT`+`left`/`right` | send workspace to another monitor |
 | `S` / `ALT+S` | scratchpad toggle, move to scratchpad |

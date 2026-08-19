@@ -27,3 +27,15 @@ hl.window_rule({
 
     no_focus = true,
 })
+
+-- Five workspaces always exist, whether or not anything is on them, so the bar
+-- shows a stable row rather than one that grows and shrinks as windows come and
+-- go. Beyond these, workspaces are created on demand — moving a window past the
+-- last one brings the next into being.
+--
+-- `workspace` is a string here, not a number; the rule spec types it that way.
+local PERSISTENT_WORKSPACES = 5
+
+for i = 1, PERSISTENT_WORKSPACES do
+    hl.workspace_rule({ workspace = tostring(i), persistent = true })
+end

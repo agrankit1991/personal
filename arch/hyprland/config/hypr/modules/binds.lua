@@ -174,11 +174,26 @@ end
 --
 -- Vertical presses deliberately have no fallback: workspaces are a linear
 -- sequence, so "up" has no workspace to mean.
-local WORKSPACE_MIN, WORKSPACE_MAX = 1, 10
+-- The number keys cover 1-10, so that is as far as these bindings will travel.
+-- The first five always exist; modules/rules.lua marks them persistent. The
+-- rest come into being when a window is moved onto them.
+local WORKSPACE_FIRST, WORKSPACE_LAST = 1, 10
+
+local function workspace_exists(id)
+    for _, workspace in ipairs(hl.get_workspaces()) do
+        if workspace.id == id then return true end
+    end
+    return false
+end
 
 -- The workspace one step along `dir`, or nil when the direction is vertical or
--- the step would leave the range the number keys cover.
-local function adjacent_workspace(dir)
+-- the step would leave the range.
+--
+-- `must_exist` is the difference between the two callers. Moving a window to
+-- workspace 6 is a reason to create workspace 6; merely looking that way is
+-- not, and would strand the focus on a blank screen — so focus stops at the
+-- last workspace that exists while a window move can extend the range.
+local function adjacent_workspace(dir, must_exist)
     local step = (dir == "left" and -1) or (dir == "right" and 1) or nil
     if not step then return nil end
 
@@ -192,7 +207,8 @@ local function adjacent_workspace(dir)
     if not current then return nil end
 
     local target = current + step
-    if target < WORKSPACE_MIN or target > WORKSPACE_MAX then return nil end
+    if target < WORKSPACE_FIRST or target > WORKSPACE_LAST then return nil end
+    if must_exist and not workspace_exists(target) then return nil end
     return target
 end
 
@@ -228,7 +244,7 @@ local function focus_or_switch(dir)
             return hl.dispatch(hl.dsp.focus({ direction = dir }))
         end
 
-        local target = adjacent_workspace(dir)
+        local target = adjacent_workspace(dir, true)
         if not target then return end
 
         hl.dispatch(hl.dsp.focus({ workspace = target }))
