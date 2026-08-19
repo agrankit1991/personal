@@ -76,6 +76,11 @@ _install_hypr_shell() {
     read_package_list "$repo_root/arch/packages/hyprland-shell.txt"
     install_pkg "${PACKAGE_LIST[@]}"
 
+    # GTK theme, from the AUR. Must be present *before* templates are applied,
+    # or Noctalia skips setting gtk-theme and GTK apps stay light.
+    read_package_list "$repo_root/arch/packages/hyprland-aur.txt"
+    install_aur "${PACKAGE_LIST[@]}"
+
     # Brightness over DDC/CI needs the i2c-dev module present at every boot and
     # the user in the i2c group; ddcutil talks to the monitor over the display
     # cable rather than through a backlight device, of which this machine has

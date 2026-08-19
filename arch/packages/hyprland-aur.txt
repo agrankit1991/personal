@@ -1,0 +1,11 @@
+# The libadwaita theme ported to GTK-3, providing the adw-gtk3 and
+# adw-gtk3-dark themes. Not optional decoration: Noctalia's GTK template writes
+# libadwaita-style colour variables (@window_bg_color, @view_bg_color, ...) into
+# gtk.css, and stock GTK3 Adwaita does not reference those names at all — so
+# without this theme the import defines colours nothing reads and GTK
+# applications stay light while the rest of the desktop is dark.
+#
+# Noctalia's own apply.sh only sets gtk-theme when the theme already exists,
+# logging "not found, skipping" otherwise, which is a quiet way to end up with a
+# half-applied theme.
+adw-gtk-theme-git
