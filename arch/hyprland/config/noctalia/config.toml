@@ -108,15 +108,17 @@ timeout = 660.0   # a minute after locking, blank the display
 # Re-render after changing the palette with `noctalia msg templates-apply`.
 
 [theme]
-# Generate the palette from the current wallpaper rather than pinning a fixed
-# one, so the desktop recolours as wallpapers rotate. Every template below is
-# re-rendered on each change, which is what carries the new colours into GTK,
-# Qt, kitty and Hyprland's borders.
+# A fixed builtin palette, not one generated from the wallpaper.
 #
-# This lives here rather than only in Noctalia's own state, where
-# `color-scheme-set` writes it, so a fresh machine reproduces it.
-source = "wallpaper"
-wallpaper_scheme = "m3-content"
+# Wallpaper-derived colours were tried and turned off deliberately: with
+# wallpapers rotating every five minutes the whole desktop recoloured that
+# often, and GTK applications cannot re-read a palette without being restarted,
+# so long-running windows drifted out of step with everything else.
+#
+# Recorded here rather than left only in Noctalia's own state, where the
+# settings GUI writes it, so this does not silently revert on a fresh machine.
+source = "builtin"
+builtin = "Rosé Pine"
 
 [theme.templates]
 builtin_ids = [
@@ -140,6 +142,11 @@ builtin_ids = [
 community_ids = [
     "zed",
     "vscode",
+    # Recolours Papirus folders to the palette. Viable now that the palette is
+    # fixed: it rewrites files across a 111 MiB icon tree, which is fine once
+    # per theme change but was not when the theme followed a five-minute
+    # wallpaper rotation.
+    "papirus-icons",
 ]
 
 # --- Wallpapers -------------------------------------------------------------
