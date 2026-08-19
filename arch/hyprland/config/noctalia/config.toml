@@ -118,3 +118,10 @@ builtin_ids = [
     "hyprland",
     "qt",
 ]
+
+# --- Wallpapers -------------------------------------------------------------
+# Split by mean brightness so the wallpaper follows the theme mode: dark images
+# with the dark palette, bright ones with light.
+[wallpaper]
+directory_dark = "~/Pictures/Wallpapers/Dark"
+directory_light = "~/Pictures/Wallpapers/Light"
