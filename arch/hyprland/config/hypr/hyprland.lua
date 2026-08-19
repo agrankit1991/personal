@@ -23,3 +23,6 @@ require("modules.input")
 require("modules.binds")
 require("modules.rules")
 require("modules.autostart")
+
+-- For Noctalia Color templates
+require("noctalia").apply_theme()

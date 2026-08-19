@@ -87,3 +87,32 @@ timeout = 660.0   # a minute after locking, blank the display
 # [idle.behavior.lock-and-suspend] is deliberately left disabled. This is a
 # desktop on mains power, so suspend saves nothing worth having, and
 # suspend/resume is the most common source of Wayland + NVIDIA breakage.
+
+# --- Theme templates --------------------------------------------------------
+# One palette drives every app that has a template, instead of each being
+# themed by hand. Noctalia renders a colour file per target and, where needed,
+# adds a single include line to that app's own config.
+#
+# Only targets that are actually installed are listed. `qt` is deliberately
+# absent: it writes into qt5ct/qt6ct colour directories, and neither is
+# installed, so it would render files nothing reads.
+#
+# Two of these touch files tracked in this repo, on purpose and idempotently:
+#   starship  inserts a marked palette block into shared/config/starship.toml
+#   hyprland  renders config/hypr/noctalia.lua and appends a require to
+#             hyprland.lua — the generated file is gitignored
+# Both write *through* the symlink rather than replacing it with a regular
+# file, which is what keeps the repo links intact.
+#
+# Re-render after changing the palette with `noctalia msg templates-apply`.
+
+[theme.templates]
+builtin_ids = [
+    "kitty",
+    "starship",
+    "btop",
+    "gtk3",
+    "gtk4",
+    "kcolorscheme",
+    "hyprland",
+]

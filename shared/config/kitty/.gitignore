@@ -1,0 +1,6 @@
+# Rendered by Noctalia's kitty theme template into ~/.config/kitty, which is
+# this directory by way of a symlink. Generated output, not configuration: it is
+# rewritten whenever the palette changes, and reproduced by
+# `noctalia msg templates-apply`. kitty.conf's `include themes/noctalia.conf`
+# is tracked; the colours it pulls in are not.
+themes/
