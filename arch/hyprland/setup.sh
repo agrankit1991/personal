@@ -275,7 +275,11 @@ _install_hypr_login_theme() {
     sudo install -Dm644 "$src_dir/rose-pine.conf" "$theme_dir/Themes/rose-pine.conf"
     sudo sed -i 's|^ConfigFile=.*|ConfigFile=Themes/rose-pine.conf|' "$theme_dir/metadata.desktop"
 
-    local wallpaper="$HOME/Pictures/Wallpapers/Dark/painting-girl-sitting-hill-overlooking-city.jpg"
+    # Chosen for the login screen specifically, not picked off the list by name:
+    # a real photograph rather than an illustration, dark, and open through the
+    # middle where the form sits. 2560x1440 crops to the display's 21:9 with no
+    # upscaling.
+    local wallpaper="$HOME/Pictures/Wallpapers/Dark/16215.jpg"
     if [ -f "$wallpaper" ]; then
         sudo install -Dm644 "$wallpaper" "$theme_dir/Backgrounds/login.jpg"
     else
