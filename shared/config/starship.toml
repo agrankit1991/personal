@@ -1,9 +1,9 @@
 "$schema" = 'https://starship.rs/config-schema.json'
 
 format = """
-[](red)\
+[](theme_secondary)\
 $os\
-[](bg:peach fg:red)\
+[](bg:peach fg:theme_secondary)\
 $directory\
 [](bg:yellow fg:peach)\
 $git_branch\
@@ -34,7 +34,7 @@ palette = 'catppuccin_mocha'
 
 [os]
 disabled = false
-style = "bg:red fg:crust"
+style = "bg:theme_secondary fg:crust"
 
 [os.symbols]
 Windows = ""
@@ -60,8 +60,8 @@ RedHatEnterprise = "󱄛"
 
 [username]
 show_always = true
-style_user = "bg:red fg:crust"
-style_root = "bg:red fg:crust"
+style_user = "bg:theme_secondary fg:crust"
+style_root = "bg:theme_secondary fg:crust"
 format = '[ $user]($style)'
 
 [directory]
@@ -196,6 +196,7 @@ surface0 = "#313244"
 base = "#1e1e2e"
 mantle = "#181825"
 crust = "#11111b"
+theme_secondary = "#bb9af7"
 
 [palettes.catppuccin_frappe]
 rosewater = "#f2d5cf"
@@ -224,6 +225,7 @@ surface0 = "#414559"
 base = "#303446"
 mantle = "#292c3c"
 crust = "#232634"
+theme_secondary = "#bb9af7"
 
 [palettes.catppuccin_latte]
 rosewater = "#dc8a78"
@@ -252,6 +254,7 @@ surface0 = "#ccd0da"
 base = "#eff1f5"
 mantle = "#e6e9ef"
 crust = "#dce0e8"
+theme_secondary = "#bb9af7"
 
 [palettes.catppuccin_macchiato]
 rosewater = "#f4dbd6"
@@ -280,3 +283,4 @@ surface0 = "#363a4f"
 base = "#24273a"
 mantle = "#1e2030"
 crust = "#181926"
+theme_secondary = "#bb9af7"

@@ -182,3 +182,9 @@ directory_light = "~/Pictures/Wallpapers/Light"
     enabled = true
     interval_seconds = 300
     order = "random"
+
+# --- Hooks ------------------------------------------------------------------
+# starship keeps its own palette, but its first segment tracks the desktop
+# accent. This runs whenever the palette changes.
+[hooks]
+colors_changed = [ "bash ~/.config/noctalia/hooks/starship-accent.sh" ]
