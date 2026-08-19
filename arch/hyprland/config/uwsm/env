@@ -18,6 +18,11 @@
 export TERMINAL=kitty
 export BROWSER=brave
 export EDITOR=nvim
+
+# The graphical editor, kept separate from EDITOR on purpose: EDITOR is what
+# git and other CLI tools spawn, where a terminal editor is correct, while this
+# is what the SUPER+E keybind opens, where it is not.
+export GUI_EDITOR=code
 export FILE_MANAGER=dolphin
 
 # --- NVIDIA (GTX 1660 Ti, nvidia-open) --------------------------------------

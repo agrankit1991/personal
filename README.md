@@ -185,15 +185,30 @@ config's built-in defaults there.
 
 | Key | Action |
 |---|---|
-| `Q` / `E` / `B` | terminal, file manager, browser |
-| `R` | app launcher |
-| `C` / `V` / `P` / `J` | close, float, pseudotile, toggle split |
-| `1`–`0`, `+SHIFT` | switch workspace, move window to it |
-| `S` / `SHIFT+S` | scratchpad toggle, move to scratchpad |
+| `RETURN` / `F` / `B` / `E` | terminal, file manager, browser, editor |
+| `SPACE` / `ESCAPE` / `L` | launcher, session menu, lock |
+| `W` / `T` / `SHIFT+F` | close, toggle floating, fullscreen |
+| arrows | move focus |
+| `SHIFT`+arrows | swap window with its neighbour |
+| `ALT`+arrows | move window into the group that way |
+| `minus` / `equal` (`+SHIFT`) | resize width (height) |
+| `1`–`0` | switch workspace; `+SHIFT` move window, `+SHIFT+ALT` move silently |
+| `TAB` / `SHIFT+TAB` / `CTRL+TAB` | next, previous, last-used workspace |
+| `SHIFT+ALT`+`left`/`right` | send workspace to another monitor |
+| `S` / `ALT+S` | scratchpad toggle, move to scratchpad |
+| `G` / `ALT+G` / `ALT+TAB` | toggle group, move out, cycle within |
+| `C` / `V` / `X` | universal copy, paste, cut (sends Ctrl+Insert / Shift+Insert) |
 | `CTRL+V` | clipboard history |
-| `L` / `ESCAPE` | lock, session menu |
 | `M` | exit Hyprland |
 | `PRINT` / `SUPER+PRINT` | screenshot region / monitor, to clipboard *and* `~/Pictures/Screenshots` |
+
+`ALT+TAB` cycles windows, `CTRL+ALT+DELETE` force-kills every client.
+
+Dispatcher argument shapes are undocumented — the shipped Lua type stubs declare
+each one as an untyped `fun(...)`. Determine them with **`hyprctl eval`**, which
+runs Lua against the live compositor (`hyprctl repl` for an interactive
+session), rather than guessing: a wrong argument shape yields a key that
+silently does nothing.
 
 Wallpapers are Noctalia's job — it ships a picker and a wallpaper panel.
 
