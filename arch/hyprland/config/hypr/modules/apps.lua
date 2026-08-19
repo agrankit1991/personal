@@ -12,7 +12,7 @@
 return {
     terminal     = os.getenv("TERMINAL")     or "kitty",
     browser      = os.getenv("BROWSER")      or "brave",
-    editor       = os.getenv("EDITOR")       or "nvim",
-    gui_editor   = os.getenv("GUI_EDITOR")   or "code",
+    editor       = os.getenv("EDITOR")       or "zeditor --wait",
+    gui_editor   = os.getenv("GUI_EDITOR")   or "zeditor",
     file_manager = os.getenv("FILE_MANAGER") or "thunar",
 }

@@ -17,12 +17,14 @@
 # modules/apps.lua; the shell, scripts and xdg-open read them directly.
 export TERMINAL=kitty
 export BROWSER=brave
-export EDITOR=nvim
+# --wait so that tools spawning $EDITOR block until the file is closed; without
+# it they read back an unedited file and appear to discard the change.
+export EDITOR="zeditor --wait"
+export VISUAL="zeditor --wait"
 
-# The graphical editor, kept separate from EDITOR on purpose: EDITOR is what
-# git and other CLI tools spawn, where a terminal editor is correct, while this
-# is what the SUPER+E keybind opens, where it is not.
-export GUI_EDITOR=code
+# The keybind target. Same editor as EDITOR now, but without --wait: a keybind
+# should not leave a process waiting on a window it opened.
+export GUI_EDITOR=zeditor
 export FILE_MANAGER=thunar
 
 # --- NVIDIA (GTX 1660 Ti, nvidia-open) --------------------------------------

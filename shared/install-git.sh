@@ -22,7 +22,16 @@ install_git() {
     git config --global user.name "$_GIT_USER_NAME"
     git config --global user.email "$_GIT_USER_EMAIL"
     git config --global init.defaultBranch main
-    git config --global core.editor "code --wait"
+    # Resolve the editor rather than hardcoding it: Arch names Zed's CLI
+    # zeditor, upstream and Homebrew name it zed, and a machine with neither
+    # still needs a working `git commit`.
+    local git_editor="nvim"
+    if command -v zeditor >/dev/null 2>&1; then
+        git_editor="zeditor --wait"
+    elif command -v zed >/dev/null 2>&1; then
+        git_editor="zed --wait"
+    fi
+    git config --global core.editor "$git_editor"
     git config --global core.autocrlf input
     git config --global color.ui true
     git config --global pull.rebase true

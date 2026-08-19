@@ -44,5 +44,24 @@ audio/aac=io.bassi.Amberol.desktop
 audio/x-m4a=io.bassi.Amberol.desktop
 audio/x-vorbis+ogg=io.bassi.Amberol.desktop
 
+# Text and source files open in the editor. Listed explicitly because without a
+# default the desktop entry chosen for a type is arbitrary — which is how
+# folders once opened in the music player.
+text/plain=dev.zed.Zed.desktop
+text/markdown=dev.zed.Zed.desktop
+text/x-shellscript=dev.zed.Zed.desktop
+text/x-python=dev.zed.Zed.desktop
+text/x-lua=dev.zed.Zed.desktop
+text/x-csrc=dev.zed.Zed.desktop
+text/x-chdr=dev.zed.Zed.desktop
+text/css=dev.zed.Zed.desktop
+text/x-sql=dev.zed.Zed.desktop
+application/json=dev.zed.Zed.desktop
+application/x-yaml=dev.zed.Zed.desktop
+application/toml=dev.zed.Zed.desktop
+application/xml=dev.zed.Zed.desktop
+application/javascript=dev.zed.Zed.desktop
+application/x-shellscript=dev.zed.Zed.desktop
+
 # Registered by claude-code; kept so its links keep working.
 x-scheme-handler/claude-cli=claude-code-url-handler.desktop
