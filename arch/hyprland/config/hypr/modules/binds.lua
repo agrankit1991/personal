@@ -65,6 +65,10 @@ hl.bind(mainMod .. " + CTRL + V",
 -- Session menu: lock, log out, reboot, shut down.
 hl.bind(mainMod .. " + ESCAPE", noctalia_panel("session", "true"), { desc = "Session menu" })
 
+-- Lock immediately. Noctalia provides the lock screen and the idle watcher
+-- that triggers it on a timer; this is the manual path to the same thing.
+hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("noctalia msg session lock"), { desc = "Lock screen" })
+
 -- Move focus.
 hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }),  { desc = "Focus left" })
 hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }), { desc = "Focus right" })

@@ -66,3 +66,24 @@ show_label = false
 # Off by default. This is what gives the clock widget its calendar popup, which
 # is reachable from the control centre's calendar tab.
 enabled = true
+
+# --- Idle and lock ----------------------------------------------------------
+# Noctalia provides both the idle watcher and the lock screen, so neither
+# hypridle nor hyprlock is installed. Adding them would put a second supervisor
+# on the same job — the rule recorded in hypr/modules/autostart.lua.
+#
+# All three idle behaviours ship disabled. The two enabled here keep their
+# shipped timeouts; `pre_action_fade_seconds = 2` dims the screen first, giving
+# the dim -> lock -> screen-off progression.
+
+[idle.behavior.lock]
+enabled = true
+timeout = 600.0   # 10 minutes
+
+[idle.behavior.screen-off]
+enabled = true
+timeout = 660.0   # a minute after locking, blank the display
+
+# [idle.behavior.lock-and-suspend] is deliberately left disabled. This is a
+# desktop on mains power, so suspend saves nothing worth having, and
+# suspend/resume is the most common source of Wayland + NVIDIA breakage.

@@ -269,12 +269,17 @@ What did need setting:
 
 ### Phase 5 — Session comfort
 
-1. `hypridle` for idle policy, plus Noctalia's built-in lock screen — or `hyprlock` if Noctalia's proves insufficient — decide after Phase 4, don't install both blindly.
-2. Idle policy: dim → lock → screen off. **No suspend** by default on a desktop with an NVIDIA GPU; suspend/resume is the most common source of Wayland+NVIDIA breakage and there is nothing to gain on mains power.
-3. Wallpaper: Noctalia's wallpaper picker handles this; the repo's `helper-wallpaper-shuffler` cron job and `hyprpaper` are then redundant — drop them in Phase 7.
-4. Power/lock keybinds and a logout/shutdown path (Noctalia provides a `session` widget and session panel; check before rebuilding the repo's rofi `powermenu.sh`).
+**This phase installed nothing.** The plan budgeted for `hypridle` and possibly `hyprlock`; checking first showed Noctalia already owns both jobs, and adding either would put a second supervisor on the same work — the rule from §4. `hypridle` and `hyprlock` are therefore deliberately *not* installed.
 
-**Acceptance:** screen locks on idle and unlocks with your password; no unexpected suspend.
+1. **Idle policy** — Noctalia ships three idle behaviours, all disabled by default. Two are enabled here at their shipped timeouts: `lock` at 600s and `screen-off` at 660s. `pre_action_fade_seconds = 2.0` dims first, which is what makes the progression dim → lock → screen-off.
+2. **No suspend.** `[idle.behavior.lock-and-suspend]` (900s) is deliberately left disabled. This is a desktop on mains power, so suspend saves nothing worth having, and suspend/resume is the most common source of Wayland + NVIDIA breakage.
+3. **Lock screen** — `[lockscreen] enabled = true` already, with blur, fingerprint support and `lock_before_suspend`. Nothing to configure.
+4. **Keybinds** — `SUPER+L` locks immediately via `noctalia msg session lock`; `SUPER+ESCAPE` opens the session panel (lock, log out, reboot, shut down), which replaces the repo's rofi `powermenu.sh`.
+5. Wallpaper is Noctalia's too, so the repo's `helper-wallpaper-shuffler` cron job and `hyprpaper.conf` are redundant — dropped in Phase 7.
+
+> Noctalia's `[keybinds]` section is **not** global hotkeys — it only rebinds in-panel navigation (`Escape`, `Tab`, arrows). Global binds stay in `modules/binds.lua`.
+
+**Acceptance:** screen locks on idle and unlocks with your password; no unexpected suspend. Config is applied and validated; the lock screen itself is **untested** — verifying it means actually locking the session, which is the user's call to make. Escape hatch if a beta lock screen misbehaves: `Ctrl+Alt+F2` to a TTY, then `pkill -x noctalia`.
 
 ### Phase 6 — Terminal environment
 
@@ -317,4 +322,4 @@ Cleanup, once the machine is the source of truth.
 1. Does `hl` Lua `require` resolve relative to `~/.config/hypr/`? — settle empirically at the start of Phase 1.
 2. Exact `pam_gnome_keyring.so` lines for `/etc/pam.d/sddm` — read from the installed package's docs in Phase 2, not from memory.
 3. ~~Exact Noctalia TOML keys for a vertical bar~~ — **settled in Phase 4.** The answer is `[bar.default] position = "right"`; `orientation`/`position_vertical` are `[osd]` keys and the web summaries conflated them.
-4. Does Noctalia's lock screen replace `hyprlock` well enough to skip it? — decide after Phase 4.
+4. ~~Does Noctalia's lock screen replace `hyprlock`?~~ — **settled in Phase 5.** It provides the lock screen *and* the idle watcher, so neither `hyprlock` nor `hypridle` is installed.
