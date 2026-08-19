@@ -37,7 +37,7 @@
   "editor.fontFamily": "'JetBrainsMono Nerd Font', monospace",
   "editor.fontLigatures": true,
   "editor.fontSize": 13,
-  "workbench.colorTheme": "Default Dark Modern",
+  "workbench.colorTheme": "Noctalia",
   "editor.stickyScroll.enabled": true,
   "editor.linkedEditing": true,
   "explorer.compactFolders": false,

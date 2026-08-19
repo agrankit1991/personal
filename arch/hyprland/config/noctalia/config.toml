@@ -130,6 +130,18 @@ builtin_ids = [
     "qt",
 ]
 
+# Community templates, fetched from Noctalia's catalog. The editors have no
+# builtin template; these are the community-maintained equivalents.
+#
+# Deliberately not enabled: "papirus-icons". It recolours the icon theme by
+# rewriting files under the Papirus tree, which is fine once but not every five
+# minutes against a 111 MiB icon set — setup.sh sets a fixed accent colour for
+# folders instead.
+community_ids = [
+    "zed",
+    "vscode",
+]
+
 # --- Wallpapers -------------------------------------------------------------
 # Split by mean brightness so the wallpaper follows the theme mode: dark images
 # with the dark palette, bright ones with light.
