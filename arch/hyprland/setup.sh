@@ -35,6 +35,7 @@ install_hyprland_component() {
     _install_hypr_icons
     _install_hypr_qt_theme
     _install_hypr_editor_theme
+    _install_hypr_browser_theme
     _install_hypr_disk_mounting
     _install_hypr_keyring
     _install_hypr_login_theme
@@ -204,6 +205,20 @@ _install_hypr_editor_theme() {
 JSON
     rm -f "$HOME/.vscode/extensions/extensions.json"
     log_success "VS Code Noctalia theme manifest written"
+}
+
+# Brave's frame colour, via the Chromium enterprise policy system.
+#
+# Chromium-family browsers keep their theme as an opaque blob in a Preferences
+# file they rewrite on exit, so there is nothing stable to edit. Managed
+# policies are the supported path and the one Omarchy uses. The policy lives
+# under /etc, which is why this needs root and why it is a setup step rather
+# than something the palette hook can do unattended.
+_install_hypr_browser_theme() {
+    local script
+    script="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/config/noctalia/hooks/brave-theme.sh"
+    [ -x "$script" ] || return 0
+    bash "$script" || log_warn "Could not set the browser frame colour"
 }
 
 _install_hypr_qt_theme() {
