@@ -1,6 +1,10 @@
 docker
 docker-compose
 
+# Terminal UI for containers, the counterpart to lazygit. Never listed here
+# before, so it was silently absent from every install.
+lazydocker
+
 # Version manager for the toolchains in shared/packages/mise-tools.txt.
 # Packaged here rather than left to shared/install-mise.sh's curl installer,
 # which drops an unmanaged binary in ~/.local/bin that never updates with the
