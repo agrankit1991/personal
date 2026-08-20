@@ -187,4 +187,9 @@ directory_light = "~/Pictures/Wallpapers/Light"
 # starship keeps its own palette, but its first segment tracks the desktop
 # accent. This runs whenever the palette changes.
 [hooks]
-colors_changed = [ "bash ~/.config/noctalia/hooks/starship-accent.sh" ]
+colors_changed = [
+    "bash ~/.config/noctalia/hooks/starship-accent.sh",
+    # Root-owned and granted a narrow NOPASSWD rule; see
+    # config/sudoers/noctalia-brave-theme for why that is safe.
+    "sudo -n /usr/local/bin/noctalia-brave-theme",
+]

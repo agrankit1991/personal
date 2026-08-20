@@ -215,10 +215,25 @@ JSON
 # under /etc, which is why this needs root and why it is a setup step rather
 # than something the palette hook can do unattended.
 _install_hypr_browser_theme() {
-    local script
-    script="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/config/noctalia/hooks/brave-theme.sh"
-    [ -x "$script" ] || return 0
-    bash "$script" || log_warn "Could not set the browser frame colour"
+    local base
+    base="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+    # Root-owned on purpose. If this lived in the repo where the user can edit
+    # it, the NOPASSWD rule below would amount to passwordless root.
+    sudo install -o root -g root -m 755 \
+        "$base/bin/noctalia-brave-theme" /usr/local/bin/noctalia-brave-theme
+
+    # Validate before installing: a malformed file in /etc/sudoers.d breaks
+    # sudo entirely, which is a bad way to discover a typo.
+    if sudo visudo -cf "$base/config/sudoers/noctalia-brave-theme" >/dev/null; then
+        sudo install -o root -g root -m 0440 \
+            "$base/config/sudoers/noctalia-brave-theme" \
+            /etc/sudoers.d/noctalia-brave-theme
+    else
+        log_error "sudoers rule failed validation; not installing it"
+    fi
+
+    sudo /usr/local/bin/noctalia-brave-theme || log_warn "Could not set the browser frame colour"
 }
 
 _install_hypr_qt_theme() {

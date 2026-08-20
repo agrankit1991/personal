@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# Set Chromium-family browsers' frame colour from the Noctalia palette.
+#
+# Installed root-owned to /usr/local/bin and granted a NOPASSWD sudoers rule so
+# Noctalia's colors_changed hook can run it unattended. That is only safe
+# because of where the trust boundary sits:
+#
+#   - This file must NOT be writable by the user it runs on behalf of. If it
+#     were, granting passwordless sudo on it would be granting passwordless
+#     root outright — the user could rewrite it to do anything.
+#   - Everything it reads belongs to that user and is therefore untrusted. The
+#     colour is validated as exactly six hex digits and the mode against an
+#     allowlist before either is written anywhere.
+#
+# So the capability actually granted is "write a Chromium policy file
+# containing a validated colour and light/dark mode", not "run arbitrary code
+# as root".
+set -euo pipefail
+
+readonly POLICY_NAME="noctalia-color.json"
+
+target_user="${SUDO_USER:-${USER:-}}"
+[ -n "$target_user" ] || { echo "cannot determine the invoking user" >&2; exit 1; }
+
+home="$(getent passwd "$target_user" | cut -d: -f6)"
+[ -n "$home" ] && [ -d "$home" ] || { echo "no home for $target_user" >&2; exit 1; }
+
+# `surface` is the window background, which is what a browser frame should be;
+# `primary` is the accent and would tint the entire chrome.
+colour_src="$home/.config/hypr/noctalia.lua"
+[ -r "$colour_src" ] || { echo "no Noctalia colour file; nothing to do" >&2; exit 0; }
+
+hex="$(sed -n 's/^local surface = "rgb(\([0-9a-fA-F]\{6\}\))".*/\1/p' "$colour_src" | head -1)"
+[[ "$hex" =~ ^[0-9a-fA-F]{6}$ ]] || { echo "no valid surface colour found" >&2; exit 1; }
+
+# Read the light/dark mode from Noctalia's state rather than its IPC: this runs
+# as root and has no access to the user's session bus.
+mode="dark"
+state="$home/.local/state/noctalia/settings.toml"
+if [ -r "$state" ]; then
+    case "$(sed -n 's/^mode = "\(light\|dark\)"/\1/p' "$state" | head -1)" in
+        light) mode="light" ;;
+        dark)  mode="dark" ;;
+    esac
+fi
+
+policy="$(printf '{\n  "BrowserThemeColor": "#%s",\n  "BrowserColorScheme": "%s"\n}\n' "$hex" "$mode")"
+
+changed=0
+for pair in "brave:/etc/brave/policies/managed" "chromium:/etc/chromium/policies/managed"; do
+    browser="${pair%%:*}"
+    dir="${pair#*:}"
+    command -v "$browser" >/dev/null 2>&1 || continue
+    install -d -m 755 "$dir"
+    if [ ! -f "$dir/$POLICY_NAME" ] || [ "$(cat "$dir/$POLICY_NAME")" != "$policy" ]; then
+        printf '%s' "$policy" > "$dir/$POLICY_NAME"
+        chmod 644 "$dir/$POLICY_NAME"
+        changed=1
+    fi
+done
+
+# Push into running instances, as the user — a browser started by root would be
+# a mess, and --refresh-platform-policy needs to reach the existing process.
+if [ "$changed" -eq 1 ]; then
+    for browser in brave chromium; do
+        command -v "$browser" >/dev/null 2>&1 || continue
+        pgrep -x -u "$target_user" "$browser" >/dev/null 2>&1 || continue
+        runuser -u "$target_user" -- "$browser" --refresh-platform-policy --no-startup-window >/dev/null 2>&1 || true
+    done
+fi
+
+echo "browser frame colour #${hex} (${mode})"

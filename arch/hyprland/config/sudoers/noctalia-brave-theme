@@ -1,0 +1,13 @@
+# Let Noctalia's colors_changed hook re-theme Chromium-family browsers without
+# an authentication prompt.
+#
+# Scoped as narrowly as sudoers allows: one absolute, root-owned command, and
+# the trailing "" forbids arguments entirely. The script validates the colour
+# and mode it reads from the user's config, so the capability granted is
+# "write a browser policy file containing a validated colour", not "run
+# something as root".
+#
+# %wheel rather than a username so this file is not machine-specific. That is
+# not a widening in practice: wheel already has unrestricted sudo here, so this
+# removes a prompt for one command rather than granting new authority.
+%wheel ALL=(root) NOPASSWD: /usr/local/bin/noctalia-brave-theme ""
