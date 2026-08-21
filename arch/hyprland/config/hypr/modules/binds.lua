@@ -162,9 +162,9 @@ local function without_window_animation(fn)
 end
 
 -- Swap the active window with its neighbour in `dir`. When there is none, a
--- horizontal press carries the window onto the adjacent workspace and follows
--- it, seating it against the edge it came in through: pushed left, it arrives
--- at the right-hand edge, so the motion reads as continuous rather than
+-- vertical press carries the window onto the adjacent workspace and follows
+-- it, seating it against the edge it came in through: pushed up, it arrives
+-- at the bottom edge, so the motion reads as continuous rather than
 -- teleporting the window to the opposite side of the screen.
 --
 -- Bound as a plain Lua function rather than a dispatcher, which hl.bind accepts
@@ -172,8 +172,8 @@ end
 -- to swap with" only as a log line, so the edge has to be detected here instead
 -- of by inspecting a return value.
 --
--- Vertical presses deliberately have no fallback: workspaces are a linear
--- sequence, so "up" has no workspace to mean.
+-- Horizontal presses deliberately have no fallback: workspaces are a linear
+-- sequence, so "left" has no workspace to mean.
 -- The number keys cover 1-10, so that is as far as these bindings will travel.
 -- The first five always exist; modules/rules.lua marks them persistent. The
 -- rest come into being when a window is moved onto them.
@@ -186,15 +186,15 @@ local function workspace_exists(id)
     return false
 end
 
--- The workspace one step along `dir`, or nil when the direction is vertical or
--- the step would leave the range.
+-- The workspace one step along `dir`, or nil when the direction is horizontal
+-- or the step would leave the range.
 --
 -- `must_exist` is the difference between the two callers. Moving a window to
 -- workspace 6 is a reason to create workspace 6; merely looking that way is
 -- not, and would strand the focus on a blank screen — so focus stops at the
 -- last workspace that exists while a window move can extend the range.
 local function adjacent_workspace(dir, must_exist)
-    local step = (dir == "left" and -1) or (dir == "right" and 1) or nil
+    local step = (dir == "up" and -1) or (dir == "down" and 1) or nil
     if not step then return nil end
 
     local active = hl.get_active_window()
@@ -213,9 +213,9 @@ local function adjacent_workspace(dir, must_exist)
 end
 
 -- The edge a window or the focus arrives at, having travelled in `dir`: going
--- left, you come in from the right.
+-- up, you come in from the bottom.
 local function entering_edge(dir)
-    return dir == "left" and "right" or "left"
+    return dir == "up" and "down" or "up"
 end
 
 local function swap_or_push(dir)
@@ -253,10 +253,15 @@ local function focus_or_switch(dir)
 end
 
 for _, dir in ipairs({ "left", "right", "up", "down" }) do
+    -- Only the vertical pair falls through to a workspace, so only it earns the
+    -- longer description; the horizontal pair stops at the edge of the layout.
+    local crosses = dir == "up" or dir == "down"
     hl.bind(mainMod .. " + " .. dir,
-        focus_or_switch(dir), { desc = "Focus " .. dir .. " (or cross to next workspace)" })
+        focus_or_switch(dir),
+        { desc = "Focus " .. dir .. (crosses and " (or cross to next workspace)" or "") })
     hl.bind(mainMod .. " + SHIFT + " .. dir,
-        swap_or_push(dir), { desc = "Swap window " .. dir .. " (or push to next workspace)" })
+        swap_or_push(dir),
+        { desc = "Swap window " .. dir .. (crosses and " (or push to next workspace)" or "") })
     hl.bind(mainMod .. " + ALT + " .. dir,
         hl.dsp.group.move_window({ direction = dir }), { desc = "Move into group " .. dir })
 end
