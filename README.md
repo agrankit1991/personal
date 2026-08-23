@@ -169,9 +169,10 @@ which `hl.env()` does not. Default applications (`TERMINAL`, `BROWSER`,
 `xdg-open` together.
 
 **Nothing is started from the compositor that something else already
-supervises.** dunst is D-Bus activated, polkit comes from XDG autostart, and
-cliphist is a systemd user unit. `modules/autostart.lua` therefore starts only
-Noctalia, which ships no unit of its own. Adding a second supervisor for the
+supervises.** dunst is D-Bus activated, and both the polkit agent and cliphist
+are systemd user units bound to `graphical-session.target`.
+`modules/autostart.lua` therefore starts only Noctalia, which ships no unit of
+its own. Adding a second supervisor for the
 same process is how duplicates and races appear.
 
 Log in via the **"Hyprland (uwsm-managed)"** SDDM session. The plain

@@ -7,8 +7,10 @@
 --
 --   dunst    — D-Bus activated. org.knopwob.dunst.service maps
 --              org.freedesktop.Notifications to dunst.service.
---   polkit   — XDG autostart under uwsm, from
---              /etc/xdg/autostart/polkit-kde-authentication-agent-1.desktop.
+--   polkit   — plasma-polkit-agent.service, bound to graphical-session.target
+--              by a drop-in this repo installs. Not the XDG autostart entry it
+--              appears to be: that one is OnlyShowIn=KDE and X-systemd-skip,
+--              so under XDG_CURRENT_DESKTOP=Hyprland it never fires.
 --   cliphist — cliphist.service, bound to graphical-session.target.
 --
 -- Noctalia is the exception that proves the rule: it ships no systemd unit and

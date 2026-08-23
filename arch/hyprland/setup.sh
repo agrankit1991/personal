@@ -13,7 +13,9 @@
 #      services and XDG portals can see it.
 #   2. Nothing is started from the compositor that systemd, D-Bus activation or
 #      XDG autostart already owns. That is why there are no exec-once entries
-#      for dunst, polkit or cliphist here.
+#      for dunst, polkit or cliphist here. The polkit agent is a systemd user
+#      unit rather than the XDG autostart entry it looks like it should be;
+#      config/systemd/plasma-polkit-agent.service.d/install.conf explains why.
 #
 # Depends on: shared/lib/{log,backup,packages}.sh, arch/lib/pacman.sh,
 # arch/components/sddm-numlock.sh.
@@ -64,6 +66,13 @@ _install_hypr_config() {
     # symlinks into ~/.config/systemd/user, which must stay a real directory.
     link_file "$src_dir/systemd/cliphist.service" \
         "$HOME/.config/systemd/user/cliphist.service"
+
+    # Drop-in that gives the polkit agent's shipped unit an [Install] section;
+    # see the file itself for why the agent's XDG autostart entry cannot start
+    # it here. Linked per-file for the same reason as cliphist.service, one
+    # level further down.
+    link_file "$src_dir/systemd/plasma-polkit-agent.service.d/install.conf" \
+        "$HOME/.config/systemd/user/plasma-polkit-agent.service.d/install.conf"
 
     # Chromium-family password store. Without this, Brave keeps passwords in an
     # unencrypted basic store instead of handing them to gnome-keyring — the
@@ -337,12 +346,14 @@ _install_hypr_login_manager() {
 }
 
 # User units, all idempotent. gnome-keyring-daemon.socket enables itself when
-# the package is installed; gcr-ssh-agent.socket does not, and cliphist is ours.
+# the package is installed; gcr-ssh-agent.socket does not, cliphist is ours,
+# and the polkit agent only becomes enableable via the drop-in linked above.
 _install_hypr_user_services() {
     log_info "Enabling user services..."
     systemctl --user daemon-reload
     systemctl --user enable --now gnome-keyring-daemon.socket
     systemctl --user enable --now gcr-ssh-agent.socket
     systemctl --user enable --now cliphist.service
-    log_success "Keyring, SSH agent and clipboard history enabled"
+    systemctl --user enable --now plasma-polkit-agent.service
+    log_success "Keyring, SSH agent, clipboard history and polkit agent enabled"
 }
