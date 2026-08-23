@@ -38,7 +38,6 @@ install_hyprland_component() {
     _install_hypr_qt_theme
     _install_hypr_editor_theme
     _install_hypr_browser_theme
-    _install_hypr_disk_mounting
     _install_hypr_keyring
     _install_hypr_login_theme
     _install_hypr_login_manager
@@ -257,20 +256,6 @@ standard_dialogs=default
 style=Fusion
 EOF
     log_success "qt6ct pointed at the Noctalia palette"
-}
-
-# Mounting internal disks from the file manager.
-#
-# Deliberately copied, not symlinked: /etc/polkit-1/rules.d is trusted by a
-# root daemon, and a symlink into a user-writable repo would turn any write
-# there into privilege escalation. The cost is that editing the rule means
-# re-running this script.
-_install_hypr_disk_mounting() {
-    local src_dir
-    src_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/config"
-    sudo install -Dm644 "$src_dir/polkit/50-udisks-internal-mount.rules" \
-        /etc/polkit-1/rules.d/50-udisks-internal-mount.rules
-    log_success "Internal disks mountable without an admin prompt"
 }
 
 _install_hypr_keyring() {
