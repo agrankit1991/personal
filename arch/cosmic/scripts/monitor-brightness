@@ -1,0 +1,122 @@
+#!/bin/bash
+# External monitor brightness over DDC/CI, bound to SUPER+SHIFT+F5 and
+# SUPER+SHIFT+F7 by the COSMIC shortcuts this repo installs.
+#
+# Why this exists rather than COSMIC's own System(BrightnessDown/Up):
+# cosmic-settings-daemon 1.6.0 can *read* a monitor over DDC/CI but its
+# writes do not land. IncreaseDisplayBrightness blocks for ~6s, drops the
+# DisplayBrightness property to -1 (its "unknown" sentinel) and leaves the
+# monitor where it was. Driving ddcutil directly applies a step in ~0.28s.
+#
+# This machine is a desktop, so there is no /sys/class/backlight device and
+# DDC/CI over the monitor's I2C bus is the only way to set brightness. That
+# needs the i2c-dev module plus the udev rules ddcutil ships; setup.sh
+# handles both.
+#
+# Usage: monitor-brightness up|down|set <0-100>|get
+
+set -euo pipefail
+
+# 10 gives a full sweep in ten presses. COSMIC's own step is small enough
+# that, at DDC/CI write speeds, crossing the range takes tens of seconds --
+# the slowness this script exists to fix.
+readonly STEP=10
+
+# DDC/CI VCP feature code for luminance.
+readonly BRIGHTNESS_FEATURE=10
+
+# Runtime, not config: the cache is only valid for the current set of
+# connected monitors, and $XDG_RUNTIME_DIR is cleared on logout, which is
+# exactly when the bus numbers can change.
+readonly STATE="${XDG_RUNTIME_DIR:-/tmp}/monitor-brightness.state"
+
+buses=""
+level=""
+
+# Bus numbers rather than display numbers: passing --bus skips the probe
+# ddcutil otherwise runs on every invocation, which is most of the
+# difference between a 0.65s step and a 0.28s one.
+detect_buses() {
+    ddcutil detect --terse 2>/dev/null |
+        sed -n 's|^[[:space:]]*I2C bus:[[:space:]]*/dev/i2c-||p' |
+        tr '\n' ' '
+}
+
+# `ddcutil detect` costs ~0.8s and a getvcp ~0.5s -- both longer than the
+# write they would precede -- so the discovered buses and the level are
+# cached and only re-derived when the cache is missing or a write fails.
+seed_state() {
+    buses="$(detect_buses)"
+    buses="${buses% }"
+    if [ -z "$buses" ]; then
+        notify "No DDC/CI monitor found"
+        exit 1
+    fi
+    level="$(ddcutil --bus "${buses%% *}" getvcp "$BRIGHTNESS_FEATURE" --terse 2>/dev/null |
+        awk '{print $4}')"
+    # A monitor that answers detect but not getvcp still takes writes, so
+    # fall back to a midpoint rather than refusing to run.
+    [ -n "$level" ] || level=50
+}
+
+load_state() {
+    [ -r "$STATE" ] || return 1
+    { read -r buses && read -r level; } < "$STATE" || return 1
+    [ -n "$buses" ] && [ -n "$level" ]
+}
+
+# --noverify skips the read-back ddcutil does after each write, which the
+# monitor answers slowly and which nothing here consumes: the level we just
+# wrote is the level we cache.
+apply() {
+    local bus
+    for bus in $buses; do
+        ddcutil --bus "$bus" --noverify \
+            setvcp "$BRIGHTNESS_FEATURE" "$level" >/dev/null 2>&1 || return 1
+    done
+}
+
+# The synchronous hint asks the notification daemon to replace the previous
+# brightness popup instead of stacking one per keypress; daemons that do not
+# honour it simply show several short-lived notifications.
+notify() {
+    notify-send --app-name=Brightness \
+        --hint=string:x-canonical-private-synchronous:monitor-brightness \
+        --hint=int:value:"${level:-0}" \
+        --expire-time=1200 \
+        "$1" 2>/dev/null || true
+}
+
+# Serialised so a burst of key-repeats cannot interleave two
+# read-modify-write cycles and lose steps. The 1s cap stops a held-down key
+# from queueing a backlog of writes that would carry on changing brightness
+# after the key is released.
+exec 9>"$STATE.lock"
+flock -w 1 9 || exit 0
+
+load_state || seed_state
+
+case "${1:-}" in
+    up)   level=$(( level + STEP )) ;;
+    down) level=$(( level - STEP )) ;;
+    set)  level="${2:?usage: monitor-brightness set <0-100>}" ;;
+    get)  printf '%s\n' "$level"; exit 0 ;;
+    *)    printf 'usage: monitor-brightness up|down|set <0-100>|get\n' >&2; exit 2 ;;
+esac
+
+if (( level > 100 )); then level=100; fi
+if (( level < 0 )); then level=0; fi
+
+if ! apply; then
+    # Bus numbers move when cabling or the GPU changes, so a stale cache
+    # looks exactly like a failed write. Re-probe once before giving up.
+    buses="$(detect_buses)"
+    buses="${buses% }"
+    if [ -z "$buses" ] || ! apply; then
+        notify "Brightness unavailable"
+        exit 1
+    fi
+fi
+
+printf '%s\n%s\n' "$buses" "$level" > "$STATE"
+notify "Brightness ${level}%"

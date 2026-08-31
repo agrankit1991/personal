@@ -4,3 +4,4 @@ cliphist
 wl-clipboard
 fuzzel
 ddcutil
+libnotify

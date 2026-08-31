@@ -1,3 +1,5 @@
 {
     Terminal: "/usr/bin/ghostty --gtk-single-instance=true",
+    BrightnessDown: "monitor-brightness down",
+    BrightnessUp: "monitor-brightness up",
 }

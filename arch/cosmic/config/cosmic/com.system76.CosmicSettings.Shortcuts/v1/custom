@@ -17,7 +17,7 @@
             Shift,
         ],
         key: "F7",
-    ): System(BrightnessUp),
+    ): Spawn("monitor-brightness up"),
     (
         modifiers: [
             Super,
@@ -30,7 +30,7 @@
             Shift,
         ],
         key: "F5",
-    ): System(BrightnessDown),
+    ): Spawn("monitor-brightness down"),
     (
         modifiers: [
             Super,

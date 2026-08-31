@@ -94,18 +94,35 @@ EOF
     systemctl --user restart cliphist.service
     log_success "Clipboard history running (SUPER+SHIFT+V)"
 
-    # External monitor brightness. COSMIC's settings daemon speaks DDC/CI
-    # itself as of 1.0.14, so the brightness keys need no script — they just
-    # need /dev/i2c-* to exist and be reachable from the session. ddcutil is
-    # installed for the modules-load.d and udev snippets it ships, which
-    # provide exactly that; `ddcutil detect` is also the way to diagnose a
-    # monitor that has DDC/CI switched off in its own OSD menu.
+    # External monitor brightness. On a desktop there is no
+    # /sys/class/backlight device, so DDC/CI over the monitor's I2C bus is
+    # the only way to set brightness. ddcutil provides that, along with the
+    # modules-load.d and udev snippets that make /dev/i2c-* exist and be
+    # reachable from the session; `ddcutil detect` is also the way to
+    # diagnose a monitor with DDC/CI switched off in its own OSD menu.
     #
     # modprobe here so it works this session too — the packaged
     # modules-load.d file only takes effect at the next boot.
     log_info "Enabling external monitor brightness (DDC/CI)..."
     sudo modprobe i2c-dev
-    log_success "DDC/CI enabled for external monitors"
+
+    # cosmic-settings-daemon 1.6.0 reads a monitor over DDC/CI fine but its
+    # writes do not land: IncreaseDisplayBrightness blocks for ~6s, drops
+    # DisplayBrightness to -1 and leaves the monitor unchanged. This script
+    # writes with ddcutil directly and applies a step in ~0.28s.
+    #
+    # The redirect happens in the shortcuts' system_actions rather than on
+    # individual bindings, because that is what BrightnessUp/BrightnessDown
+    # resolve to: stock COSMIC maps them to the failing busctl call. Pointing
+    # the two actions at this script fixes every route to them at once --
+    # the keyboard's XF86MonBrightness keys, which COSMIC's stock defaults
+    # already bind, as well as any custom binding.
+    #
+    # /usr/local/bin for the same reason as clipboard-history above: the
+    # COSMIC shortcut can then spawn it by bare name off PATH.
+    sudo install -Dm755 "$cosmic_dir/scripts/monitor-brightness" \
+        /usr/local/bin/monitor-brightness
+    log_success "DDC/CI brightness keys enabled (SUPER+SHIFT+F5/F7)"
 
     # Shortcuts, theme, panel and dock — every tracked COSMIC config dir.
     # Each is replaced wholesale, so a binding or theme tweak made in COSMIC

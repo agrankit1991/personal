@@ -1,12 +1,7 @@
 {
-  "theme": "auto",
   "permissions": {
-    "defaultMode": "default",
-    "additionalDirectories": [
-      "/home/bawandar/code"
-    ],
     "allow": [
-      "Read(//home/bawandar/code/**)",
+      "Read(//home/ankit/code/**)",
       "Bash(git status)",
       "Bash(git status *)",
       "Bash(git diff *)",
@@ -24,6 +19,22 @@
       "Bash(jq *)",
       "Bash(./gradlew *)"
     ],
+    "deny": [
+      "Bash(sudo *)",
+      "Bash(rm -rf /*)",
+      "Bash(rm -rf ~*)",
+      "Bash(mkfs*)",
+      "Bash(dd if=*)",
+      "Read(//home/ankit/.ssh/**)",
+      "Read(//home/ankit/.claude/.credentials.json)",
+      "Read(//home/ankit/.gnupg/**)",
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(**/*.pem)",
+      "Read(**/*.p12)",
+      "Read(**/id_rsa*)",
+      "Read(**/id_ed25519*)"
+    ],
     "ask": [
       "Bash(git push *)",
       "Bash(git reset --hard*)",
@@ -33,21 +44,10 @@
       "Bash(flatpak *)",
       "Bash(systemctl *)"
     ],
-    "deny": [
-      "Bash(sudo *)",
-      "Bash(rm -rf /*)",
-      "Bash(rm -rf ~*)",
-      "Bash(mkfs*)",
-      "Bash(dd if=*)",
-      "Read(//home/bawandar/.ssh/**)",
-      "Read(//home/bawandar/.claude/.credentials.json)",
-      "Read(//home/bawandar/.gnupg/**)",
-      "Read(**/.env)",
-      "Read(**/.env.*)",
-      "Read(**/*.pem)",
-      "Read(**/*.p12)",
-      "Read(**/id_rsa*)",
-      "Read(**/id_ed25519*)"
+    "defaultMode": "auto",
+    "additionalDirectories": [
+      "/home/ankit/code"
     ]
-  }
+  },
+  "theme": "auto"
 }
