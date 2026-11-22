@@ -22,7 +22,7 @@ install_git() {
     git config --global user.name "$_GIT_USER_NAME"
     git config --global user.email "$_GIT_USER_EMAIL"
     git config --global init.defaultBranch main
-    git config --global core.editor "code --wait"
+    git config --global core.editor "nvim"
     git config --global core.autocrlf input
     git config --global color.ui true
     git config --global pull.rebase true
@@ -84,7 +84,12 @@ EOF
     rm -f "$ssh_config_tmp"
     chmod 600 "$HOME/.ssh/config"
 
-    if ! ssh-add -l >/dev/null 2>&1; then
+    # ssh-add -l exits 2 only when no agent is reachable; 1 just means the
+    # reachable agent holds no keys yet. Starting a second agent in that case
+    # would load the key into a process no other shell knows about.
+    local agent_status=0
+    ssh-add -l >/dev/null 2>&1 || agent_status=$?
+    if [ "$agent_status" -eq 2 ]; then
         eval "$(ssh-agent -s)" >/dev/null
     fi
     ssh-add "$HOME/.ssh/id_ed25519" 2>/dev/null || true
