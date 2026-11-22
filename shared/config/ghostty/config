@@ -43,3 +43,4 @@ keybind = ctrl+w=close_tab:this
 # shared/config/nvim/lua/config/keymaps.lua. Mouse-selection copying in the
 # terminal is unaffected.
 keybind = performable:ctrl+insert=copy_to_clipboard:mixed
+theme = noctalia
