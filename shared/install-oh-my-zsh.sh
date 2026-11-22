@@ -21,19 +21,15 @@ install_oh_my_zsh() {
         log_success "Oh My Zsh already installed"
     else
         log_info "Installing Oh My Zsh..."
-        # The upstream installer overwrites ~/.zshrc with its own default.
-        # Preserve ours across it, and run non-interactively (RUNZSH=no) so
-        # it can't stall the script waiting on a "switch shell now?" prompt.
-        local had_zshrc=0
-        if [ -f "$HOME/.zshrc" ]; then
-            had_zshrc=1
-            cp "$HOME/.zshrc" "$HOME/.zshrc.pre-omz"
-        fi
+        # KEEP_ZSHRC=yes makes the upstream installer leave an existing
+        # ~/.zshrc alone instead of overwriting it with its own default.
+        # Do not also copy the file aside and move it back: by this point
+        # ~/.zshrc is a symlink into this repo (install_shared_dotfiles runs
+        # first), and that round trip replaces the link with a plain copy.
+        # RUNZSH=no keeps the installer from stalling the script on a
+        # "switch shell now?" prompt.
         RUNZSH=no KEEP_ZSHRC=yes sh -c \
             "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended
-        if [ "$had_zshrc" -eq 1 ]; then
-            mv "$HOME/.zshrc.pre-omz" "$HOME/.zshrc"
-        fi
         log_success "Oh My Zsh installed"
     fi
 
