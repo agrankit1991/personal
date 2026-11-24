@@ -23,12 +23,12 @@ arch/              # Arch Linux
   lib/pacman.sh     # pacman / paru (AUR) / flatpak wrappers
   packages/         # Arch-specific package/AUR/flatpak lists (see below)
   components/       # terminal, dev-tools, postgres, apps, disk-utility,
-                     # power-profiles, sddm-numlock
+                     # power-profiles, snapshots, steam, firewall, encrypted-dns
   ARCH_INSTALL.md   # base Arch install (disk partitioning, bootloader, BTRFS) —
                      # reference only, deliberately NOT a script (see below)
-  hyprland/         # Hyprland desktop: install.sh, setup.sh, security.sh,
-                     # config/ (hypr, waybar, rofi, swaync, uwsm), scripts/
-                     # (keybind helpers), themes/
+  hyprland/         # Hyprland + Noctalia desktop: install.sh, setup.sh,
+                     # login-screen.sh, profile-leftovers.sh, config/ (hypr,
+                     # noctalia, noctalia-greeter, uwsm, gtk-3.0)
   cosmic/           # COSMIC desktop: install.sh, setup.sh, capture-config.sh,
                      # config/ (tracked COSMIC settings, fuzzel, systemd unit),
                      # scripts/ (clipboard-history picker)
@@ -80,8 +80,9 @@ The script then asks which components to install. Every step is
 safe to re-run: config files are only touched if they aren't already in
 place (and the *first* pre-existing file is backed up to `<name>.backup` —
 later re-runs won't clobber that backup with something we installed
-ourselves), and system changes like the wallpaper cron entry or the login
-manager's NumLock config are written idempotently.
+ourselves), and system changes such as the login manager's config or an
+`/etc/fstab` entry are only written when they are not already there, after
+the original file has been kept once as `<name>.before-setup`.
 
 ### Config files are symlinked
 
@@ -108,8 +109,9 @@ that pulls UI changes back in — copying files onto themselves. The
 **cliphist systemd unit** is copied because `systemctl enable` reads a
 symlinked unit file as an alias of its target rather than as the unit itself.
 
-The editor settings (`shared/config/{zed,vscode}/settings.jsonc`) *are*
-linked, which is a deliberate trade: Zed and VS Code write these files back
+The editor settings (`shared/config/{zed,vscode}/settings.jsonc`; VS Code's
+on macOS only, since the Arch lists no longer install it) *are* linked,
+which is a deliberate trade: Zed and VS Code write these files back
 when you change a setting in their UI, so linking means the change lands in
 the repo instead of being lost on the next install — but the editor, not you,
 owns the formatting of whatever it rewrites. Check `git diff` before
@@ -122,20 +124,21 @@ committing rather than assuming the comment blocks came through intact.
   (the terminal emulator the shared `config/ghostty` dotfile configures —
   a pacman package on Arch, a cask on macOS), Neovim + LazyVim, mise,
   JetBrains Mono Nerd Font.
-- **Dev tools** — Docker + mise-managed Java/Node/Gradle.
+- **Dev tools** - on Arch: rootless Docker (a user service, no `docker`
+  group, data in its own btrfs subvolume), the GitHub CLI, and the
+  toolchains in `arch/packages/mise-tools.txt`. On macOS: Docker plus
+  mise-managed Java/Node/Gradle from `shared/packages/mise-tools.txt`.
 - **PostgreSQL** *(optional, off by default)* — a local dev Postgres
   instance with a throwaway `dev`/`dev` role and database.
-- **GUI apps** — VS Code, IntelliJ IDEA (Arch only, via AUR's
-  `intellij-idea-ultimate-edition` — JetBrains merged Community/Ultimate
-  into one unified download in the 2025.3 release, so this is the correct
-  package now; unlicensed it behaves as Community used to, with an optional
-  paid upgrade), Brave, Obsidian, DBeaver, etc. (OpenCode and Claude Code
-  too, on Arch — both AUR, neither in Homebrew as of this writing).
+- **GUI apps** - on Arch, exactly what the lists under `arch/packages/apps*`
+  name: Zed and Obsidian (pacman), Brave (AUR), Ulaa and LocalSend
+  (Flathub), Ladybird (its publisher's own Flatpak source), and Claude Code
+  from Anthropic's installer. macOS has its own cask lists.
 - **Git/SSH configuration** — identity, aliases, global excludes/commit
   template, and an ed25519 SSH key for GitHub (skips key generation if one
   already exists).
-- **Disk utility** *(Arch only, on by default)* — GNOME Disks plus FAT32
-  (`dosfstools`) and NTFS (`ntfs-3g`) support.
+- **Disk utility** *(COSMIC and KDE installers, on by default)* — GNOME Disks
+  plus FAT32 (`dosfstools`) and NTFS (`ntfs-3g`) support.
 - **Power profiles** *(Arch only, on by default)* — `power-profiles-daemon`,
   enabled as a service, so the desktop's Performance / Balanced / Power
   Saver switcher (and `powerprofilesctl`) works. Warns instead of acting if
@@ -145,35 +148,59 @@ committing rather than assuming the comment blocks came through intact.
 
 ### Hyprland desktop setup
 
-Compositor + Wayland utilities (waybar, rofi, swaync, hypridle/hyprlock,
-hyprpolkitagent, uwsm, ...), SDDM + NumLock, gnome-keyring, the GNOME app
-suite Hyprland doesn't bundle on its own (Nautilus, Loupe, Amberol, Showtime,
-Papers, codecs, thumbnailers), and the wallpaper-shuffler cron job. Also
-links the tracked `hyprland/config/` tree into `~/.config`, the keybind
-helper scripts into `~/scripts`, and the Bibata cursor theme into
-`~/.local/share/icons`.
+Hyprland started through uwsm, with the Noctalia shell providing the bar,
+launcher, notifications, lock screen and polkit agent. It replaces the
+waybar + rofi + swaync desktop this folder used to build (still in git
+history). Starting point: Arch installed with archinstall's Hyprland profile.
 
-**Wallpapers are not tracked in this repo** — as multi-MB binaries they
-dwarfed every script and config in it put together. The setup only creates
-an empty `~/Pictures/Wallpapers`; drop your own images there and the
-shuffler cron job (every 30 min) picks them up. With the directory empty the
-shuffler simply exits without changing anything.
+The installer's menu has everything pre-selected and is meant to be **run
+twice on a fresh machine**: once from the profile's default session, then,
+after a reboot and Noctalia's first-start wizard, once more from inside the
+new desktop. The second run does what needs the running shell (theme
+templates, weather location, the login screen's look) and removes the
+profile's leftover packages. Further runs change nothing.
 
-An optional **Security hardening** component adds `ufw` (default-deny
-incoming) and enables the AppArmor service.
+What its Hyprland-specific parts do:
 
-Two steps are deliberately **not** automated because they edit boot-critical
-system files (an initramfs regen or a wrong bootloader line can leave the
-system unbootable) — the script prints exact instructions instead:
+- **Desktop** (`setup.sh`) - packages, the keyring and OpenSSH's agent,
+  Thunar with its preferences, viewers (Loupe, Papers, mpv) and default
+  apps, hidden launcher entries, day-first date formats. Links four tracked
+  files into `~/.config`: `hypr/hyprland.lua` (keybinds, rules, look),
+  `noctalia/config.toml` (every shell setting), `uwsm/env` and
+  `gtk-3.0/gtk.css`.
+- **Login screen** (`login-screen.sh`) - greetd running Noctalia's greeter
+  instead of SDDM. It edits `/etc/pam.d/greetd` and switches the login
+  manager, so it checks that the greeter is completely in place first,
+  switches for the next boot only, and leaves SDDM installed as a fallback
+  until the machine has booted through greetd once. Recovery steps are at
+  the top of the script.
+- **Leftovers** (`profile-leftovers.sh`) - removes what the profile installs
+  and this desktop replaces (dunst, wofi, hyprlauncher, kitty, Dolphin,
+  Chromium, the print service, later SDDM). The complete removal list is
+  shown first and needs a confirmation.
 
-- NumLock *before disk decryption*: add `numlock` to `HOOKS` in
-  `/etc/mkinitcpio.conf`, then `sudo mkinitcpio -P`.
-- AppArmor *enforcement* (the service alone doesn't enforce anything): add
-  `apparmor=1 security=apparmor` to `GRUB_CMDLINE_LINUX_DEFAULT` in
-  `/etc/default/grub`, then `sudo grub-mkconfig -o /boot/grub/grub.cfg`.
-- Keyring auto-unlock at login needs a `pam_gnome_keyring.so` line added to
-  `/etc/pam.d/login` — also printed by the script rather than sed'd in,
-  since a bad PAM edit can lock you out of login.
+Shared components the same menu offers: **Snapshots** (snap-pac),
+**Steam** (multilib, NVIDIA's 32-bit libraries, the library disk in
+`/etc/fstab` with `nofail`), **Firewall** (ufw, deny incoming, LocalSend
+allowed from the local network) and **Encrypted DNS** (systemd-resolved,
+Quad9 over TLS, undone automatically if a test lookup fails).
+
+Three values are asked for at run time because they belong to one machine
+and not in a public repo: the local network range, the Steam library disk,
+and the weather coordinates. Each can be skipped.
+
+Noctalia loads `~/.config/noctalia/*.toml` and then applies
+`~/.local/state/noctalia/settings.toml` on top. A change made in its
+Settings window is saved to that state file, so it wins on that machine but
+is not in the repo until it is copied into `config/noctalia/config.toml`.
+
+Why each choice was made, including the dead ends, is recorded in
+`arch/hyprland/NOCTALIA_SETUP.md`. That file is kept out of the repository
+until private details in it have been removed.
+
+Not automated, on purpose: NumLock *before disk decryption* (add `numlock`
+to `HOOKS` in `/etc/mkinitcpio.conf`, then `sudo mkinitcpio -P`), which
+edits the initramfs and only matters with an encrypted disk.
 
 ### COSMIC desktop setup
 
@@ -259,8 +286,9 @@ Dolphin thumbnailer plugins (`ffmpegthumbs`, `kdegraphics-thumbnailers`,
   `/var/lib/plasmalogin/.config/kdedefaults/kcminputrc` (owned by the
   `plasmalogin` system user), not `/etc/sddm.conf.d`. If `sddm.service` is
   enabled from a previous run, it's disabled first so the two login
-  managers don't fight over the display. This is a different mechanism from
-  Hyprland's, which does use classic SDDM (`arch/components/sddm-numlock.sh`).
+  managers don't fight over the display. (The Hyprland desktop uses neither:
+  its greeter's NumLock setting is in
+  `arch/hyprland/config/noctalia-greeter/greeter.toml`.)
 - **Plasma session** — set via `kwriteconfig6`/`kwriteconfig5`, so it merges
   into `~/.config/kcminputrc` instead of overwriting it.
 

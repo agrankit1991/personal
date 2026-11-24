@@ -1,3 +1,6 @@
+# Secret store that the login manager's PAM lines unlock with the login
+# password, and its GUI.
 gnome-keyring
-libsecret
 seahorse
+# For ssh-agent.socket. SSH keys deliberately stay out of the keyring.
+openssh

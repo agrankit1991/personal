@@ -1,0 +1,3 @@
+# pacman hooks that take a snapper snapshot before and after every
+# transaction. Needs the snapper configs archinstall creates.
+snap-pac

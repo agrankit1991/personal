@@ -1,0 +1,3 @@
+# The user-level systemd units and setup script for rootless Docker, taken
+# from moby/moby at the matching version tag.
+docker-rootless-extras

@@ -25,6 +25,24 @@ confirm() {
     esac
 }
 
+# ask_value PROMPT
+# Asks for one line of free text and leaves it in the global ASKED_VALUE (a
+# plain global, same convention and same caveat as MENU_RESULT below: call it
+# as a bare statement, never inside a pipeline or command substitution).
+# An empty ASKED_VALUE means the user skipped the question, which every
+# caller must treat as "leave this unset", not as an error.
+ask_value() {
+    local prompt="$1"
+    ASKED_VALUE=""
+    if command -v gum >/dev/null 2>&1; then
+        # `|| true`: Esc in gum exits non-zero, which under `set -e` would
+        # abort the installer instead of meaning "skip".
+        ASKED_VALUE=$(gum input --header="$prompt") || true
+        return 0
+    fi
+    read -r -p "$prompt " ASKED_VALUE || true
+}
+
 # checkbox_menu TITLE ITEM...
 # Each ITEM is "key|Label shown to the user|on" or "...|off" for the default
 # selection state. Leaves the selected keys in the global array MENU_RESULT

@@ -1,0 +1,10 @@
+# Wanted packages that the profile installed only as dependencies of the
+# leftovers above. They are marked explicitly installed before any removal,
+# or `pacman -Rns` takes them along.
+openssh
+wl-clipboard
+ripgrep
+xdg-user-dirs
+xdg-desktop-portal-gtk
+poppler-data
+upower

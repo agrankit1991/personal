@@ -1,21 +1,18 @@
+# The Hyprland session and the Noctalia shell that provides its bar,
+# launcher, notifications, lock screen and polkit agent.
 hyprland
-git
-neovim
-less
-swaync
-noto-fonts
-waybar
-hyprpaper
-cliphist
-hypridle
-hyprlock
-hyprpolkitagent
-hyprland-qt-support
-hyprcursor
+uwsm
+noctalia
+# Without upower Noctalia logs three warnings at every start.
+upower
+# Monitor brightness over DDC/CI (an external monitor has no backlight device).
+ddcutil
 xdg-user-dirs
-sddm
-unzip
-rofi
-hyprshot
-fastfetch
-swayosd
+xdg-desktop-portal-hyprland
+# File picker for Flatpak apps.
+xdg-desktop-portal-gtk
+wl-clipboard
+grim
+slurp
+qt5-wayland
+qt6-wayland

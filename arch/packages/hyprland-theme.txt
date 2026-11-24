@@ -1,0 +1,5 @@
+# The GTK 3 theme Noctalia's GTK template switches to; without it GTK 3 apps
+# such as Thunar do not follow the palette.
+adw-gtk-theme
+# Recoloured to the palette by Noctalia's papirus-icons template.
+papirus-icon-theme

@@ -1,0 +1,5 @@
+loupe
+papers
+mpv
+# Character tables Papers needs for PDFs with East Asian text.
+poppler-data

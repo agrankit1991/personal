@@ -1,4 +1,6 @@
-inter-font
+noto-fonts
+noto-fonts-cjk
+noto-fonts-emoji
+ttf-dejavu
+ttf-liberation
 ttf-jetbrains-mono-nerd
-noto-fonts-extra
-texlive-fontsextra

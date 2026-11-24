@@ -7,3 +7,6 @@ cmatrix
 rust
 unzip
 ghostty
+# From pacman, so install_starship finds it and skips the upstream installer
+# (which needs sudo to write to /usr/local/bin).
+starship

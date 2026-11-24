@@ -1,8 +1,8 @@
 #!/bin/bash
 # "GUI apps" component, shared by every Arch desktop script: general-purpose
-# dev/desktop apps that aren't tied to any particular DE.
+# dev/desktop apps that aren't tied to any particular DE, plus Claude Code.
 #
-# Depends on: shared/lib/{log,packages}.sh, arch/lib/pacman.sh.
+# Depends on: shared/lib/{log,backup,packages}.sh, arch/lib/pacman.sh.
 
 install_apps_component() {
     log_section "GUI Apps"
@@ -16,24 +16,18 @@ install_apps_component() {
     read_package_list "$repo_root/arch/packages/apps-aur.txt"
     install_aur "${PACKAGE_LIST[@]}"
 
-    read_package_list "$repo_root/arch/packages/apps-flatpak.txt"
-    local flatpak_apps=("${PACKAGE_LIST[@]}")
-    ensure_flatpak
-    local app_id
-    for app_id in "${flatpak_apps[@]}"; do
-        install_flatpak_app "$app_id"
-    done
+    _install_claude_code
 
     # Editor settings. These live in shared/config/ because the content is
-    # cross-platform, but the destinations are not (macOS puts both under
+    # cross-platform, but the destinations are not (macOS puts them under
     # ~/Library/Application Support/), so they're installed here per OS
     # rather than by install-dotfiles.sh. The link target keeps the .jsonc
-    # extension while the link itself is the .json name each editor looks for.
+    # extension while the link itself is the .json name the editor looks for.
     #
-    # Unlike the hand-edited configs, both editors write this file back when
-    # you change a setting through their UI. That is the point of linking them
-    # — the change lands in the repo instead of being silently overwritten on
-    # the next install — but it does mean the editor, not you, owns the
+    # Unlike the hand-edited configs, Zed writes this file back when you
+    # change a setting through its UI. That is the point of linking it - the
+    # change lands in the repo instead of being silently overwritten on the
+    # next install - but it does mean the editor, not you, owns the
     # formatting of anything it rewrites, so check `git diff` before
     # committing rather than assuming the comment blocks survived intact.
     link_file "$repo_root/shared/config/zed/settings.jsonc" \
@@ -45,18 +39,16 @@ install_apps_component() {
     # survive.
     link_file "$repo_root/shared/config/zed/keymap.jsonc" \
         "$HOME/.config/zed/keymap.json"
-    link_file "$repo_root/shared/config/vscode/settings.jsonc" \
-        "$HOME/.config/Code/User/settings.json"
 
-    # Claude Code's global instructions and settings. Unlike the editors above
-    # the destination is identical on every OS, so the reason these are not in
-    # install-dotfiles.sh is the opposite one: claude-code is installed by this
-    # component (apps-aur.txt) and only on Arch, so linking its config from the
-    # cross-platform dotfiles would create ~/.claude on machines that never get
-    # the tool.
+    # Claude Code's global instructions and settings. Unlike the editor files
+    # above the destination is identical on every OS, so the reason these are
+    # not in install-dotfiles.sh is the opposite one: Claude Code is installed
+    # by this component and only on Arch, so linking its config from the
+    # cross-platform dotfiles would create ~/.claude on machines that never
+    # get the tool.
     #
     # settings.json is rewritten by Claude Code itself when a setting changes,
-    # so it is linked for the same reason the editor settings are — the change
+    # so it is linked for the same reason the editor settings are - the change
     # lands in the repo instead of being lost on the next install.
     #
     # Deliberately two files rather than the directory: the rest of ~/.claude
@@ -67,6 +59,48 @@ install_apps_component() {
     link_file "$repo_root/shared/config/claude/settings.json" \
         "$HOME/.claude/settings.json"
 
+    # Flatpak apps last: each can pull in a runtime of several hundred MB, so
+    # they are by far the slowest step and nothing else waits on them.
+    _install_flatpak_apps "$repo_root"
+
     log_success "GUI apps ready"
-    log_info "Optional OpenCode setup: run 'opencode init' to configure API keys"
+}
+
+# Claude Code from Anthropic's own installer, which puts a self-updating
+# build under ~/.local/share/claude with a launcher in ~/.local/bin. No root.
+_install_claude_code() {
+    if command -v claude >/dev/null 2>&1 || [ -x "$HOME/.local/bin/claude" ]; then
+        log_success "Claude Code already installed"
+        return 0
+    fi
+    log_info "Installing Claude Code..."
+    curl -fsSL https://claude.ai/install.sh | bash
+    log_success "Claude Code installed"
+}
+
+# Installs the Flathub apps system-wide and the apps from other publishers'
+# own Flatpak sources per user.
+_install_flatpak_apps() {
+    local repo_root="$1" app_id ref_url
+
+    ensure_flatpak
+    read_package_list "$repo_root/arch/packages/apps-flatpak.txt"
+    for app_id in "${PACKAGE_LIST[@]}"; do
+        install_flatpak_app "$app_id"
+    done
+
+    read_package_list "$repo_root/arch/packages/apps-flatpakref.txt"
+    local entry
+    for entry in "${PACKAGE_LIST[@]}"; do
+        app_id="${entry%% *}"
+        ref_url="${entry##* }"
+        if flatpak info "$app_id" >/dev/null 2>&1; then
+            log_success "$app_id already installed (flatpak)"
+        else
+            # --user: a .flatpakref adds its publisher's remote, and adding a
+            # remote system-wide needs root.
+            flatpak install --user -y "$ref_url"
+            log_success "$app_id installed (flatpak, from $ref_url)"
+        fi
+    done
 }

@@ -1,5 +1,3 @@
-opencode
-claude-code
-visual-studio-code-bin
-intellij-idea-ultimate-edition
+# GUI apps that exist only in the AUR. Keep this list short: every entry is
+# a build script from a third party that paru runs as you.
 brave-bin

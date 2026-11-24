@@ -1,0 +1,19 @@
+# Packages archinstall's Hyprland profile installs that this desktop
+# replaces or never uses. Removed only after the full removal list has been
+# shown and confirmed (remove_pkg_reviewed).
+#
+# Replaced by Noctalia: notifications, launchers, network applet, polkit agent.
+dunst
+hyprlauncher
+wofi
+network-manager-applet
+polkit-kde-agent
+# Replaced by Thunar, Ghostty, and Brave / Ulaa.
+dolphin
+kitty
+chromium
+# Printing: nothing prints from this machine.
+cups
+cups-pk-helper
+system-config-printer
+ghostscript

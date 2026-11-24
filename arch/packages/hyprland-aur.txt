@@ -1,2 +1,0 @@
-mkinitcpio-numlock
-mission-center

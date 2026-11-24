@@ -1,0 +1,12 @@
+thunar
+thunar-volman
+# Trash and mounting drives from the sidebar.
+gvfs
+# Thumbnails: tumbler for images and PDFs, ffmpegthumbnailer for video.
+tumbler
+ffmpegthumbnailer
+# The archive plugin does nothing without an archive program behind it.
+thunar-archive-plugin
+file-roller
+7zip
+unrar

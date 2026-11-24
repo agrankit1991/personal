@@ -1,5 +1,4 @@
-md.obsidian.Obsidian
-io.github.kolunmi.Bazaar
-org.onlyoffice.desktopeditors
-org.mozilla.Thunderbird
-io.dbeaver.DBeaverCommunity
+# Flathub apps, by application id. Each one may pull in its own runtime
+# (hundreds of MB), so these are the slowest part of an install.
+com.ulaa.Ulaa
+org.localsend.localsend_app

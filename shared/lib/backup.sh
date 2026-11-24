@@ -12,7 +12,10 @@
 # those would leave the repo permanently dirty and make capture-config.sh,
 # which pulls UI changes back in, meaningless.
 #
-# All four are safe to run repeatedly:
+# backup_root_file is the counterpart for system files the installers edit in
+# place rather than replace: it keeps the shipped original once.
+#
+# The four link/install helpers are safe to run repeatedly:
 #   - a no-op (not even a backup) if the destination already matches
 #   - the FIRST run against a pre-existing, differing destination backs it up
 #     once to DEST.backup; later re-runs never overwrite that backup with
@@ -51,6 +54,22 @@ _same_content() {
     else
         cmp -s "$src" "$dest"
     fi
+}
+
+# backup_root_file FILE
+# Keeps the pristine copy of a root-owned system file (under /etc, say) as
+# FILE.before-setup before an installer edits it for the first time. Written
+# once and never overwritten, so it always holds what the system shipped
+# with, however many times the installer runs. Call it immediately before an
+# edit, after the "is this already done?" check, so an untouched file gets no
+# backup. A missing FILE is not an error. Needs sudo.
+backup_root_file() {
+    local file="$1"
+    if ! sudo test -e "$file" || sudo test -e "${file}.before-setup"; then
+        return 0
+    fi
+    sudo cp -p "$file" "${file}.before-setup"
+    log_info "Kept the original as ${file}.before-setup"
 }
 
 link_file() {

@@ -37,9 +37,9 @@ log_section "KDE Plasma Desktop Install"
 
 checkbox_menu "Select components to install" \
     "terminal|Terminal environment (zsh, starship, CLI tools, neovim)|off" \
-    "dev-tools|Dev tools (Docker, mise: Java/Node/Gradle)|off" \
+    "dev-tools|Dev tools (rootless Docker, GitHub CLI, Java via mise)|off" \
     "postgres|PostgreSQL (local dev database)|off" \
-    "apps|GUI apps (VS Code, Brave, OpenCode, Obsidian, ...)|off" \
+    "apps|GUI apps (Zed, Obsidian, Brave, Ulaa, LocalSend, ...)|off" \
     "git|Git/SSH configuration|off" \
     "disk-utility|Disk utility (GNOME Disks + FAT32/NTFS support)|on" \
     "power-profiles|Power profiles (power-profiles-daemon)|on" \

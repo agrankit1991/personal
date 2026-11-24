@@ -1,1 +1,5 @@
+# GUI apps from the official repositories.
 zed
+# The official package rather than the Flatpak: it reads the vault in
+# ~/Documents with no sandbox permissions to manage.
+obsidian

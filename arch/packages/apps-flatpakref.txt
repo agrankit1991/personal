@@ -1,0 +1,4 @@
+# Flatpak apps published outside Flathub, one per line as:
+#   APPLICATION_ID URL_OF_ITS_FLATPAKREF
+# Installed per user, because adding a remote system-wide needs root.
+org.ladybird.Ladybird https://flatpak.ladybird.org/ladybird.flatpakref

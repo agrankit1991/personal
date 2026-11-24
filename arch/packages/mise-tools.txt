@@ -1,0 +1,8 @@
+# mise-managed toolchains for Arch (tool@version). Shorter than
+# shared/packages/mise-tools.txt on purpose: list what the projects pin, not
+# the latest of everything.
+#   - Java 21 is what the one Gradle project on this machine pins; its
+#     Gradle comes from the project's own wrapper.
+#   - Node is the system `nodejs` package, which Zed and npm depend on, so a
+#     second copy from mise would only shadow it.
+java@temurin-21

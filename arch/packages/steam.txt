@@ -1,0 +1,6 @@
+# Steam, from the multilib repository.
+steam
+# Named explicitly: Steam only asks for "a 32-bit Vulkan driver", and with
+# --noconfirm pacman would pick the first provider, which is not NVIDIA's.
+# Its version must equal nvidia-utils.
+lib32-nvidia-utils

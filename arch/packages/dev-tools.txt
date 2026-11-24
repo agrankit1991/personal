@@ -1,2 +1,9 @@
+# Rootless Docker: the engine, compose and buildx, plus the two helpers that
+# let dockerd run without root (user namespaces and user-mode networking).
 docker
 docker-compose
+docker-buildx
+rootlesskit
+slirp4netns
+# `gh`, for GitHub from the terminal.
+github-cli

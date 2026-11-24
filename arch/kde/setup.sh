@@ -8,8 +8,7 @@
 # `plasma-login-manager`, service `plasmalogin`), not classic SDDM — per
 # https://wiki.archlinux.org/title/Activating_numlock_on_bootup#Plasma_Login_Manager
 # its NumLock setting lives in a config file under the `plasmalogin` system
-# user's home, not /etc/sddm.conf.d (that path is Hyprland's, see
-# arch/components/sddm-numlock.sh).
+# user's home, not /etc/sddm.conf.d (classic SDDM's path).
 #
 # Package lists live under arch/packages/kde-*.txt, not inline here.
 #
