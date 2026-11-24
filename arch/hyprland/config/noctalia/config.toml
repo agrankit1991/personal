@@ -1,0 +1,168 @@
+# Noctalia shell settings, tracked in the personal repo and linked to
+# ~/.config/noctalia/config.toml. Noctalia loads every *.toml in that
+# directory, then applies ~/.local/state/noctalia/settings.toml on top:
+# that state file is where the Settings window and `noctalia msg config-set`
+# save, so a value changed there wins over this file on that machine until
+# it is copied here and removed from the state file.
+#
+# Not in this file, on purpose: [location] (weather coordinates). This repo
+# is public; the coordinates stay in the state file.
+
+config_version = 20
+
+# A vertical strip on the right edge, modelled on the owner's old COSMIC panel.
+[bar.default]
+center = [ "clock", "clock-date" ]
+concave_edge_corners = false
+margin_ends = 0
+position = "right"
+radius = 0
+radius_bottom_left = 0
+radius_bottom_right = 0
+radius_top_left = 0
+radius_top_right = 0
+scale = 1.25
+thickness = 42
+
+# The display is an external monitor, so brightness goes over DDC/CI. Needs
+# the ddcutil package; without this the brightness control reads "unavailable".
+[brightness]
+enable_ddcutil = true
+
+[control_center.calendar]
+show_events_card = false
+
+# Lock after 10 minutes, screen off a minute later; suspend stays defined but
+# disabled. An idle.behavior entry replaces Noctalia's default for that name
+# whole, so every field is spelled out: setting only `enabled` drops the rest.
+[idle]
+behavior_order = [ "lock", "screen-off", "lock-and-suspend" ]
+
+    [idle.behavior.lock]
+    action = "lock"
+    enabled = true
+    timeout = 600
+
+    [idle.behavior.lock-and-suspend]
+    action = "lock_and_suspend"
+    enabled = false
+    timeout = 900
+
+    [idle.behavior.screen-off]
+    action = "screen_off"
+    enabled = true
+    timeout = 660
+
+# Lock screen: clock and date at the top, login box at the bottom, no weather
+# and no session buttons. This layout is tied to one output: the widget ids,
+# `output` and the pixel positions all assume DP-3 at 2560x1440. On another
+# monitor, lay it out again in Settings and copy the result here.
+[lockscreen_widgets]
+enabled = true
+schema_version = 2
+widget_order = [ "lockscreen-clock@DP-3", "lockscreen-date@DP-3", "lockscreen-login-box@DP-3" ]
+
+    [lockscreen_widgets.grid]
+    cell_size = 16
+    major_interval = 4
+    visible = true
+
+    [lockscreen_widgets.widget."lockscreen-clock@DP-3"]
+    box_height = 190.0
+    box_width = 560.0
+    cx = 1280.0
+    cy = 170.0
+    output = "DP-3"
+    placement_height = 1440.0
+    placement_width = 2560.0
+    rotation = 0.0
+    type = "clock"
+
+        [lockscreen_widgets.widget."lockscreen-clock@DP-3".settings]
+        background = false
+        center_text = true
+        format = "{:%H:%M}"
+
+    [lockscreen_widgets.widget."lockscreen-date@DP-3"]
+    box_height = 56.0
+    box_width = 560.0
+    cx = 1280.0
+    cy = 300.0
+    output = "DP-3"
+    placement_height = 1440.0
+    placement_width = 2560.0
+    rotation = 0.0
+    type = "clock"
+
+        [lockscreen_widgets.widget."lockscreen-date@DP-3".settings]
+        background = false
+        center_text = true
+        format = "{:%A, %d %B}"
+
+    [lockscreen_widgets.widget."lockscreen-login-box@DP-3"]
+    box_height = 150.0
+    box_width = 810.0
+    cx = 1280.0
+    cy = 1258.0
+    output = "DP-3"
+    placement_height = 1440.0
+    placement_width = 2560.0
+    rotation = 0.0
+    type = "login_box"
+
+        [lockscreen_widgets.widget."lockscreen-login-box@DP-3".settings]
+        background_color = "surface_container"
+        background_opacity = 0.88
+        background_radius = 12.0
+        center_password_text = false
+        input_opacity = 1.0
+        input_radius = 6.0
+        layout = "regular"
+        show_caps_lock = true
+        show_keyboard_layout = true
+        show_login_button = true
+        show_media = true
+        show_media_controls = true
+        show_password_reveal = true
+        show_session_buttons = false
+        show_unlock_hint = true
+        show_weather = false
+
+# polkit_agent: Noctalia is the only polkit agent installed, so every graphical
+# password prompt depends on it. It registers only after a shell restart.
+# fetch_exchange_rates: off so the launcher makes no network request.
+[shell]
+date_format = "%A, %d %B %Y"
+polkit_agent = true
+show_location = false
+
+    [shell.launcher]
+    fetch_exchange_rates = false
+
+# Community templates run scripts, so each one listed here was read before it
+# was enabled. `chromium-based` is left out on purpose. Starship is not themed
+# by Noctalia: it keeps the palette from the repo's own starship config.
+[theme.templates]
+builtin_ids = [ "gtk3", "gtk4", "qt", "ghostty", "btop", "hyprland" ]
+community_ids = [ "bat", "fzf", "lazygit", "lazyvim", "fastfetch", "zed", "thunar", "claude-code", "papirus-icons" ]
+
+[widget.clock]
+tooltip_format = "{:%A, %d %B %Y}"
+vertical_format = """{:%H}
+{:%M}"""
+
+[widget.clock-date]
+color = "on_surface_variant"
+font_scale = 0.80000000000000004
+format = "{:%a %d}"
+tooltip_format = "{:%A, %d %B %Y}"
+type = "clock"
+vertical_format = """{:%a}
+{:%d}"""
+
+[widget.media]
+hide_when_idle = true
+hide_when_no_media = true
+
+[widget.network]
+show_label = false

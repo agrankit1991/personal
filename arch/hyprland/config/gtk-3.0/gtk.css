@@ -1,0 +1,86 @@
+@import url("noctalia.css");
+
+/* ---- Own additions, loaded after Noctalia's generated theme above. ----
+   Thunar sidebar: roomier rows, and a translucent accent-tinted selection in
+   place of the solid accent block. Only Noctalia's named colours are used, so
+   these rules follow palette changes. Noctalia's GTK hook leaves this file
+   alone as long as the @import line above is present. */
+.thunar .sidebar treeview.view {
+    -GtkTreeView-vertical-separator: 10;
+}
+.thunar .sidebar treeview.view:selected,
+.thunar .sidebar treeview.view:selected:hover {
+    background-color: alpha(@accent_bg_color, 0.18);
+    color: @accent_color;
+}
+.thunar .sidebar treeview.view:selected label,
+.thunar .sidebar treeview.view:selected:hover label {
+    background-color: transparent;
+    color: @accent_color;
+}
+.thunar .sidebar treeview.view:selected:backdrop,
+.thunar .sidebar treeview.view:selected:backdrop label {
+    background-color: alpha(@accent_bg_color, 0.10);
+    color: @window_fg_color;
+}
+
+/* Thunar file list: the same translucent accent tint for selected items, in
+   list, compact and icon views. Selectors mirror the ones in Noctalia's
+   generated thunar rules so that these, loaded later, take precedence. */
+.thunar .standard-view exo-icon-view:selected:not(.rubberband),
+.thunar .standard-view treeview.view:selected:not(.rubberband),
+.thunar .standard-view .view:selected:not(.rubberband),
+.thunar .standard-view exo-icon-view:selected:hover:not(.rubberband),
+.thunar .standard-view treeview.view:selected:hover:not(.rubberband),
+.thunar .standard-view .view:selected:hover:not(.rubberband) {
+    background-color: alpha(@accent_bg_color, 0.18);
+    color: @accent_color;
+}
+
+/* Thunar path bar: the current folder's button gets the same tint instead of
+   a solid accent block. The long selectors are the ones Noctalia's generated
+   rules use; anything shorter loses to them. */
+window.thunar toolbar#location-toolbar > toolitem > widget > widget.linked.path-bar > button:checked,
+window.thunar toolbar#location-toolbar > toolitem > widget > widget.linked.path-bar > button.toggle.path-bar-button:checked,
+window.thunar toolbar#location-toolbar > toolitem > widget > widget.linked.path-bar > button.toggle.path-bar-button:checked:hover {
+    background-color: alpha(@accent_bg_color, 0.18);
+    border-color: alpha(@accent_bg_color, 0.35);
+    color: @accent_color;
+}
+window.thunar toolbar#location-toolbar > toolitem > widget > widget.linked.path-bar > button:checked label,
+window.thunar toolbar#location-toolbar > toolitem > widget > widget.linked.path-bar > button:checked:hover label,
+window.thunar toolbar#location-toolbar > toolitem > widget > widget.linked.path-bar > button:checked image,
+window.thunar toolbar#location-toolbar > toolitem > widget > widget.linked.path-bar > button:checked:hover image,
+window.thunar toolbar#location-toolbar > toolitem > widget > widget.linked.path-bar > button.toggle.path-bar-button:checked label,
+window.thunar toolbar#location-toolbar > toolitem > widget > widget.linked.path-bar > button.toggle.path-bar-button:checked:hover label,
+window.thunar toolbar#location-toolbar > toolitem > widget > widget.linked.path-bar > button.toggle.path-bar-button:checked image,
+window.thunar toolbar#location-toolbar > toolitem > widget > widget.linked.path-bar > button.toggle.path-bar-button:checked:hover image {
+    color: @accent_color;
+}
+
+/* Same tint for path bar buttons that the long selectors above do not reach
+   (the current folder's button is nested one level deeper). */
+.thunar toolbar .path-bar button:checked,
+.thunar toolbar .path-bar button:checked:hover,
+.thunar toolbar .path-bar button.path-bar-button:checked,
+.thunar toolbar .path-bar button.path-bar-button:checked:hover,
+.thunar toolbar .path-bar button.location-button:checked,
+.thunar toolbar .path-bar button.location-button:checked:hover {
+    background-color: alpha(@accent_bg_color, 0.18);
+    border-color: alpha(@accent_bg_color, 0.35);
+    color: @accent_color;
+}
+.thunar toolbar .path-bar button:checked label,
+.thunar toolbar .path-bar button:checked image,
+.thunar toolbar .path-bar button:checked:hover label,
+.thunar toolbar .path-bar button:checked:hover image,
+.thunar toolbar .path-bar button.path-bar-button:checked label,
+.thunar toolbar .path-bar button.path-bar-button:checked image,
+.thunar toolbar .path-bar button.path-bar-button:checked:hover label,
+.thunar toolbar .path-bar button.path-bar-button:checked:hover image,
+.thunar toolbar .path-bar button.location-button:checked label,
+.thunar toolbar .path-bar button.location-button:checked image,
+.thunar toolbar .path-bar button.location-button:checked:hover label,
+.thunar toolbar .path-bar button.location-button:checked:hover image {
+    color: @accent_color;
+}

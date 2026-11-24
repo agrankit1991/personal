@@ -1,3 +1,9 @@
-export TERMINAL=ghostty
-export BROWSER=brave
-export EDITOR=code
+# Environment for every graphical app in the uwsm-managed session.
+# uwsm sources this file as POSIX shell when the session starts, so a change
+# here takes effect at the next login. Terminal-only settings belong in the
+# zsh config instead (shared/config/zsh/exports.zsh in the personal repo).
+
+# OpenSSH agent run by systemd (ssh-agent.socket). With this, graphical apps
+# such as Zed's git panel can use a key once it has been unlocked for the
+# session, which happens on the first git or ssh use in a terminal.
+export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent.socket"
