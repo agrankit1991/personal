@@ -164,10 +164,11 @@ What its Hyprland-specific parts do:
 
 - **Desktop** (`setup.sh`) - packages, the keyring and OpenSSH's agent,
   Thunar with its preferences, viewers (Loupe, Papers, mpv) and default
-  apps, hidden launcher entries, day-first date formats. Links four tracked
+  apps, hidden launcher entries, day-first date formats. Links five tracked
   files into `~/.config`: `hypr/hyprland.lua` (keybinds, rules, look),
-  `noctalia/config.toml` (every shell setting), `uwsm/env` and
-  `gtk-3.0/gtk.css`.
+  `noctalia/config.toml` (every shell setting), `uwsm/env`,
+  `gtk-3.0/gtk.css` and `brave-flags.conf` (Brave keeps its encryption key
+  in the keyring, which Chromium does not do by itself under Hyprland).
 - **Login screen** (`login-screen.sh`) - greetd running Noctalia's greeter
   instead of SDDM. It edits `/etc/pam.d/greetd` and switches the login
   manager, so it checks that the greeter is completely in place first,

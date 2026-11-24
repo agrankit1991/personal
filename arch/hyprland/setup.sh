@@ -9,6 +9,7 @@
 #   noctalia/config.toml   every shell setting (bar, idle, lock screen, ...)
 #   uwsm/env               environment for graphical apps
 #   gtk-3.0/gtk.css        Thunar styling on top of Noctalia's GTK theme
+#   brave-flags.conf       makes Brave keep its encryption key in the keyring
 #
 # Two kinds of step cannot be done by linking files, and are why this
 # installer is meant to be run twice on a fresh machine:
@@ -75,6 +76,14 @@ _install_hypr_keyring() {
     install_pkg "${PACKAGE_LIST[@]}"
 
     systemctl --user enable --now ssh-agent.socket >/dev/null 2>&1
+
+    # Tells Brave to keep its encryption key in the keyring; see the file for
+    # why Hyprland needs that spelled out. Linked whether or not Brave is
+    # installed yet, because it has to be in place before Brave's first start.
+    local src_dir
+    src_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/config"
+    link_file "$src_dir/brave-flags.conf" "$HOME/.config/brave-flags.conf"
+
     log_success "Keyring installed, ssh-agent socket enabled"
 }
 
