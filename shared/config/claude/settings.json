@@ -36,18 +36,26 @@
       "Read(**/id_ed25519*)"
     ],
     "ask": [
-      "Bash(git push *)",
-      "Bash(git reset --hard*)",
-      "Bash(git clean *)",
-      "Bash(paru *)",
-      "Bash(pacman *)",
-      "Bash(flatpak *)",
-      "Bash(systemctl *)"
+      "Bash(git reset --hard*)"
     ],
     "defaultMode": "auto",
     "additionalDirectories": [
       "/home/ankit/code"
     ]
   },
-  "theme": "auto"
+  "model": "opus",
+  "feedbackDrafts": "off",
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "xhigh"
+    },
+    "claude-fable-5-2": {
+      "effortLevel": "high"
+    }
+  },
+  "timeFormat": "auto",
+  "skipWorkflowUsageWarning": true,
+  "theme": "auto",
+  "verbose": false,
+  "autoScrollEnabled": true
 }
