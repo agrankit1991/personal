@@ -6,10 +6,13 @@
 # Configuration is tracked under arch/hyprland/config/ and linked into
 # ~/.config, so editing a file in the repo changes the live desktop:
 #   hypr/hyprland.lua      keybinds, window rules, look, autostart of Noctalia
+#                          and Solaar
 #   noctalia/config.toml   every shell setting (bar, idle, lock screen, ...)
 #   uwsm/env               environment for graphical apps
 #   gtk-3.0/gtk.css        Thunar styling on top of Noctalia's GTK theme
 #   brave-flags.conf       makes Brave keep its encryption key in the keyring
+#   solaar/rules.yaml      makes the Logitech keyboard's mic mute and emoji
+#                          keys work
 #
 # Two kinds of step cannot be done by linking files, and are why this
 # installer is meant to be run twice on a fresh machine:
@@ -40,6 +43,7 @@ install_hyprland_component() {
     _install_hypr_keyring "$repo_root"
     _install_hypr_file_manager "$repo_root"
     _install_hypr_default_apps "$repo_root"
+    _install_hypr_logitech_keyboard "$repo_root"
     _hide_launcher_entries
     _set_day_first_dates
     _finish_in_noctalia_session
@@ -147,6 +151,39 @@ _install_hypr_default_apps() {
     else
         log_info "Ulaa is not installed; the default browser is left as it is"
     fi
+}
+
+# Makes the mic mute and emoji keys of the Logitech MX Keys S work. These keys
+# send no key event of their own; Solaar has to "divert" each one and then
+# acts on the press as config/solaar/rules.yaml says. hyprland.lua autostarts
+# Solaar, because both halves only hold while it is running.
+#
+# The diversion is a per-device setting that Solaar keeps in its own
+# ~/.config/solaar/config.yaml. That file is not tracked: Solaar rewrites it
+# and it holds the devices' serial numbers. So the setting is applied here,
+# which needs the keyboard connected and readable. On a machine where Solaar
+# was only just installed that can take a re-plug of the receiver or a
+# reboot, hence a warning and not a failure.
+_install_hypr_logitech_keyboard() {
+    local repo_root="$1"
+    read_package_list "$repo_root/arch/packages/hyprland-logitech-keyboard.txt"
+    install_pkg "${PACKAGE_LIST[@]}"
+
+    local src_dir
+    src_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/config"
+    link_file "$src_dir/solaar/rules.yaml" "$HOME/.config/solaar/rules.yaml"
+
+    # One entry per key that has a rule in rules.yaml, named as `solaar show`
+    # prints it. A rule for a key that is not diverted never fires.
+    local key
+    for key in "Mute Microphone" "Emoji"; do
+        if ! solaar config "MX Keys S" divert-keys "$key" Diverted >/dev/null 2>&1; then
+            log_warn "MX Keys S not reachable: its mic mute and emoji keys were not set up."
+            log_warn "Connect the keyboard (re-plug the receiver or reboot), then run this installer again."
+            return 0
+        fi
+    done
+    log_success "MX Keys S mic mute and emoji keys diverted to Solaar"
 }
 
 # Hides launcher entries that are settings pages, helper tools or terminal

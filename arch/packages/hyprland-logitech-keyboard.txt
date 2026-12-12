@@ -1,0 +1,4 @@
+# Speaks Logitech's HID++ protocol. Needed for the MX Keys S mic mute and
+# emoji keys, which send no key event unless Solaar has diverted them (see
+# arch/hyprland/config/solaar/rules.yaml).
+solaar

@@ -24,6 +24,27 @@ hl.monitor({
     scale    = "auto",
 })
 
+-- The 1440p desk monitor reports 60 Hz as "preferred" but runs up to 200 Hz.
+-- 144 Hz is chosen over 200 because games on this GPU (GTX 1660 Ti) land well below
+-- 144 fps anyway, and VRR (misc.vrr below) covers the gap. If the cable moves to
+-- another port this rule stops matching and the catch-all above applies.
+hl.monitor({
+    output   = "DP-3",
+    mode     = "2560x1440@144",
+    position = "auto",
+    scale    = "auto",
+})
+
+-- Auto-HDR (the default, 1) sends HDR signalling whenever a fullscreen window
+-- declares HDR, which fullscreen browser video did here. The BenQ answers every switch in and
+-- out of HDR with a few seconds of black ("HDR content detected"), so fullscreen
+-- stays SDR. Ruled out first: VRR (misc.vrr = 0 still blanked).
+hl.config({
+    render = {
+        cm_auto_hdr = 0,
+    },
+})
+
 
 ---------------------
 ---- MY PROGRAMS ----
@@ -55,6 +76,13 @@ local editor      = "dev.zed.Zed.desktop"
 -- runs it in its own systemd scope instead of inside the compositor's unit.
 hl.on("hyprland.start", function()
   hl.exec_cmd("uwsm app -- noctalia")
+end)
+
+-- Solaar, hidden: the Logitech MX Keys S mic mute and emoji keys only work
+-- while it is running, because Solaar re-applies their diversion each time the
+-- keyboard connects and acts on each press (see solaar/rules.yaml).
+hl.on("hyprland.start", function()
+  hl.exec_cmd("uwsm app -- solaar --window=hide")
 end)
 
 
@@ -225,6 +253,9 @@ hl.config({
     misc = {
         force_default_wallpaper = -1,    -- Set to 0 or 1 to disable the anime mascot wallpapers
         disable_hyprland_logo   = false, -- If true disables the random hyprland logo / anime girl background. :(
+        -- 2 = variable refresh only for fullscreen windows (games), so the desktop keeps a
+        -- fixed rate. Set to 0 if the monitor flickers in game menus or loading screens.
+        vrr                     = 2,
     },
 })
 
@@ -335,6 +366,10 @@ hl.bind("ALT + Tab",              hl.dsp.exec_cmd(shell .. "window-switcher hold
 hl.bind("ALT + SHIFT + Tab",      hl.dsp.exec_cmd(shell .. "window-switcher hold reverse"))
 hl.bind("Print",                  hl.dsp.exec_cmd(shell .. "screenshot-region"))
 hl.bind(mainMod .. " + Print",    hl.dsp.exec_cmd(shell .. "screenshot-fullscreen"))
+-- The Logitech MX Keys S screenshot key (in the block above the numpad) does not
+-- send a Print keycode: it types the chord SUPER + SHIFT + S, the Windows
+-- snipping shortcut. Bound here so that key does what Print does.
+hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd(shell .. "screenshot-region"))
 
 -- Focus with SUPER + arrows; swap the window with its neighbour with SUPER + SHIFT + arrows.
 -- Left and right continue past the edge of the workspace: with no tiled window

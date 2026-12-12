@@ -1,0 +1,31 @@
+%YAML 1.3
+---
+# Solaar rules for the Logitech MX Keys S. Linked to ~/.config/solaar/rules.yaml
+# by arch/hyprland/setup.sh. Each "---" block is one rule; Solaar reads the file
+# only when it starts.
+#
+# The keyboard's mic mute and emoji keys send no key event of their own:
+# Logitech expects Logi Options+, which has no Linux version, to act on them.
+# Once a key is set to "Diverted" the keyboard reports it to Solaar and a rule
+# here gives it an action. setup.sh diverts every key that has a rule below, so
+# a key added here must be added to its list too.
+#
+# Key names are the ones `solaar show` prints. They differ between Solaar
+# versions (1.1.20 says "Emoji" where older write-ups say "Open Emoji Panel"),
+# and a rule with a name Solaar does not know never fires.
+#
+# Saving from Solaar's Rule Editor rewrites this file and drops these comments.
+#
+# Mic mute: becomes the standard XF86AudioMicMute key, which hyprland.lua
+# already binds to Noctalia's mic mute.
+- Key: [Mute Microphone, pressed]
+- KeyPress:
+  - XF86_AudioMicMute
+  - click
+...
+---
+# Emoji: opens Noctalia's launcher in emoji mode. Run as a command because no
+# standard key means "emoji picker", so there is nothing for Hyprland to bind.
+- Key: [Emoji, pressed]
+- Execute: [noctalia, msg, panel-toggle, launcher, /emo]
+...
