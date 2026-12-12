@@ -16,7 +16,7 @@ font-size = 13
 #font-feature = liga
 
 # Appearance
-background-opacity = 0.9
+background-opacity = 1
 window-decoration = false
 
 # Window Padding
