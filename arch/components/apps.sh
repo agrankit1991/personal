@@ -78,6 +78,20 @@ _install_claude_code() {
     log_success "Claude Code installed"
 }
 
+# Lets the desktop's media keys and media widget control playback in Ulaa.
+# Ulaa announces itself as a media player (MPRIS) under Chromium's bus name,
+# org.mpris.MediaPlayer2.chromium.instance<pid>, but its Flatpak only permits
+# org.mpris.MediaPlayer2.ulaa.*, so the sandbox refuses the name and no player
+# ever appears. A per-user override grants the name it really uses. It takes
+# effect the next time Ulaa starts, and applying it again changes nothing.
+_let_ulaa_register_as_media_player() {
+    if ! flatpak info com.ulaa.Ulaa >/dev/null 2>&1; then
+        return 0
+    fi
+    flatpak override --user --own-name='org.mpris.MediaPlayer2.chromium.*' com.ulaa.Ulaa
+    log_success "Ulaa may register as a media player (media keys work in it)"
+}
+
 # Installs the Flathub apps system-wide and the apps from other publishers'
 # own Flatpak sources per user.
 _install_flatpak_apps() {
@@ -88,6 +102,7 @@ _install_flatpak_apps() {
     for app_id in "${PACKAGE_LIST[@]}"; do
         install_flatpak_app "$app_id"
     done
+    _let_ulaa_register_as_media_player
 
     read_package_list "$repo_root/arch/packages/apps-flatpakref.txt"
     local entry
