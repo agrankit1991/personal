@@ -48,6 +48,7 @@ Write commit messages in the [Conventional Commits](https://www.conventionalcomm
 - Scope: always present; the area touched, named by its noun (a module, crate, package or component). A change that spans many areas is usually several commits.
 - Breaking change: `!` after the scope, plus a `BREAKING CHANGE:` footer saying what breaks.
 - Body: why the change exists and what it affects, wrapped at 72 columns.
+- Voice: the committer's own words. State the change and its reason directly; never narrate the person committing in the third person ("The user asked for...", "The user tried..."). A check done by hand reads "Tried in a real window: ..." (or wherever it was tried). "The user" in a message means a person using the software.
 
 ## Punctuation
 
