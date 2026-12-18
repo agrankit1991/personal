@@ -24,15 +24,29 @@ hl.monitor({
     scale    = "auto",
 })
 
--- The 1440p desk monitor reports 60 Hz as "preferred" but runs up to 200 Hz.
--- 144 Hz is chosen over 200 because games on this GPU (GTX 1660 Ti) land well below
--- 144 fps anyway, and VRR (misc.vrr below) covers the gap. If the cable moves to
--- another port this rule stops matching and the catch-all above applies.
+-- The desk: two identical BenQ EW270Q panels side by side, used as one wide
+-- screen (see the workspace rules and the SUPER + arrow keys). They are matched
+-- by serial: the models are identical, so matching by port would silently swap
+-- left and right if a cable moved. Positions are pinned because "auto" lays
+-- monitors out in connection order, which need not match the desk; scale is
+-- pinned to 1 because the positions are in unscaled pixels.
+local leftScreen  = "desc:BNQ BenQ EW270Q X7T01266019"
+local rightScreen = "desc:BNQ BenQ EW270Q X9T00756019"
+
+-- Both report 60 Hz as "preferred" but run up to 200 Hz. 144 Hz is chosen over
+-- 200 because games on this GPU (GTX 1660 Ti) land well below 144 fps anyway,
+-- and VRR (misc.vrr below) covers the gap.
 hl.monitor({
-    output   = "DP-3",
+    output   = leftScreen,
     mode     = "2560x1440@144",
-    position = "auto",
-    scale    = "auto",
+    position = "0x0",
+    scale    = 1,
+})
+hl.monitor({
+    output   = rightScreen,
+    mode     = "2560x1440@144",
+    position = "2560x0",
+    scale    = 1,
 })
 
 -- Auto-HDR (the default, 1) sends HDR signalling whenever a fullscreen window
@@ -198,9 +212,8 @@ hl.animation({ leaf = "layersIn",      enabled = true,  speed = 4,    bezier = "
 hl.animation({ leaf = "layersOut",     enabled = true,  speed = 1.5,  bezier = "linear",       style = "fade" })
 hl.animation({ leaf = "fadeLayersIn",  enabled = true,  speed = 1.79, bezier = "almostLinear" })
 hl.animation({ leaf = "fadeLayersOut", enabled = true,  speed = 1.39, bezier = "almostLinear" })
--- Workspaces slide horizontally: the next one comes in from the right, the
--- previous one from the left, matching the SUPER + left/right keys. (The
--- installer default was a quick cross-fade.)
+-- Workspaces slide horizontally: a higher-numbered one comes in from the right,
+-- a lower one from the left. (The installer default was a quick cross-fade.)
 hl.animation({ leaf = "workspaces",    enabled = true,  speed = 4,    bezier = "easeOutQuint", style = "slide" })
 hl.animation({ leaf = "workspacesIn",  enabled = true,  speed = 4,    bezier = "easeOutQuint", style = "slide" })
 hl.animation({ leaf = "workspacesOut", enabled = true,  speed = 4,    bezier = "easeOutQuint", style = "slide" })
@@ -372,11 +385,10 @@ hl.bind(mainMod .. " + Print",    hl.dsp.exec_cmd(shell .. "screenshot-fullscree
 hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd(shell .. "screenshot-region"))
 
 -- Focus with SUPER + arrows; swap the window with its neighbour with SUPER + SHIFT + arrows.
--- Left and right continue past the edge of the workspace: with no tiled window
--- on that side, SUPER + arrow goes to the adjacent workspace and SUPER + SHIFT +
--- arrow carries the active window there. They stop at the first and last of
--- the fixed workspaces rather than wrapping or creating new ones.
-local firstWorkspace, lastWorkspace = 1, 5
+-- The two screens act as one wide desk. Left and right continue past the edge
+-- of the workspace: with no tiled window on that side, SUPER + arrow crosses to
+-- the screen beside it and SUPER + SHIFT + arrow carries the active window
+-- there. At the outer edges of the desk both stop.
 
 -- True when a tiled window on the active workspace lies entirely to the given
 -- side ("left" or "right") of the active window.
@@ -392,39 +404,78 @@ local function hasNeighbour(dir)
     return false
 end
 
--- Id of the workspace next to the active one on that side, or nil at either end
--- (and nil on a special workspace such as the scratchpad, whose id is negative).
-local function adjacentWorkspace(dir)
-    local id = hl.get_active_workspace().id + (dir == "right" and 1 or -1)
-    if id < firstWorkspace or id > lastWorkspace then return nil end
-    return id
+-- The monitor directly beside the active one on the given side, or nil at the
+-- outer edge of the desk.
+local function screenBeside(dir)
+    local here = hl.get_active_monitor()
+    if not here then return nil end
+    local nearest
+    for _, other in ipairs(hl.get_monitors()) do
+        local onThatSide = (dir == "right" and other.x > here.x) or (dir == "left" and other.x < here.x)
+        if onThatSide and (not nearest or math.abs(other.x - here.x) < math.abs(nearest.x - here.x)) then
+            nearest = other
+        end
+    end
+    return nearest
+end
+
+-- The tiled window on a screen's visible workspace that lies against the edge
+-- facing the active window (its left edge when arriving from the left), or nil
+-- when that workspace has none. Of several windows stacked along that edge, the
+-- one most level with the active window wins, so crossing lands where the eye
+-- expects. Hyprland's own directional focus went to that screen's last-used
+-- window instead when tried (once, from a fullscreen window).
+local function windowFacing(screen, dir)
+    local from = hl.get_active_window()
+    local level = from and (from.at.y + from.size.y / 2) or (screen.y + screen.height / 2)
+    local best, bestEdge, bestOffset
+    for _, win in ipairs(hl.get_workspace_windows(screen.active_workspace)) do
+        if not win.floating then
+            -- Smaller is closer to the facing edge, in both directions.
+            local edge   = (dir == "right") and win.at.x or -(win.at.x + win.size.x)
+            local offset = math.abs(win.at.y + win.size.y / 2 - level)
+            if not best or edge < bestEdge or (edge == bestEdge and offset < bestOffset) then
+                best, bestEdge, bestOffset = win, edge, offset
+            end
+        end
+    end
+    return best
 end
 
 for _, dir in ipairs({ "left", "right" }) do
+    -- A window carried to the right arrives from the left, so it belongs at the
+    -- left edge of the new screen, and the other way round.
+    local arrivalSide = (dir == "right") and "left" or "right"
+
     hl.bind(mainMod .. " + " .. dir, function()
         if hasNeighbour(dir) then
             hl.dispatch(hl.dsp.focus({ direction = dir }))
+            return
+        end
+        local screen = screenBeside(dir)
+        if not screen or not screen.active_workspace then return end
+        local target = windowFacing(screen, dir)
+        if target then
+            hl.dispatch(hl.dsp.focus({ window = target }))
         else
-            local id = adjacentWorkspace(dir)
-            if id then hl.dispatch(hl.dsp.focus({ workspace = id })) end
+            hl.dispatch(hl.dsp.focus({ monitor = screen.name }))
         end
     end)
+
     hl.bind(mainMod .. " + SHIFT + " .. dir, function()
         if hasNeighbour(dir) then
             hl.dispatch(hl.dsp.window.swap({ direction = dir }))
-        elseif hl.get_active_window() then
-            local id = adjacentWorkspace(dir)
-            if id then
-                hl.dispatch(hl.dsp.window.move({ workspace = id }))
-                -- A window carried to the right arrives from the left, so it
-                -- belongs at the left edge of the new workspace, and the other
-                -- way round. Moving it once per window there is enough to
-                -- reach the edge; further moves at the edge do nothing.
-                local arrivalSide = (dir == "right") and "left" or "right"
-                for _ = 1, #hl.get_workspace_windows(hl.get_active_workspace()) do
-                    hl.dispatch(hl.dsp.window.move({ direction = arrivalSide }))
-                end
-            end
+            return
+        end
+        local screen = screenBeside(dir)
+        if not screen or not screen.active_workspace or not hl.get_active_window() then return end
+        hl.dispatch(hl.dsp.window.move({ workspace = screen.active_workspace.id }))
+        -- Step it towards the arrival edge only while a window is still on that
+        -- side: at the edge, one more step would carry it back across the
+        -- screens. The window count bounds the loop.
+        for _ = 1, #hl.get_workspace_windows(hl.get_active_workspace()) do
+            if not hasNeighbour(arrivalSide) then break end
+            hl.dispatch(hl.dsp.window.move({ direction = arrivalSide }))
         end
     end)
 end
@@ -441,17 +492,20 @@ hl.bind(mainMod .. " + SHIFT + minus", hl.dsp.window.resize({ x = 0, y = -100, r
 hl.bind(mainMod .. " + SHIFT + equal", hl.dsp.window.resize({ x = 0, y = 100,  relative = true }), { repeating = true })
 
 -- Workspaces: SUPER + [1-9, 0] switches, SUPER + SHIFT + n moves the window and
--- follows it, SUPER + SHIFT + ALT + n moves the window and stays put.
-for i = 1, 10 do
+-- follows it, SUPER + SHIFT + ALT + n moves the window and stays put. Each
+-- number lives on a fixed screen (see the workspace rules), so these keys can
+-- also change screens.
+local numberedWorkspaces = 10
+for i = 1, numberedWorkspaces do
     local key = i % 10 -- 10 maps to key 0
     hl.bind(mainMod .. " + " .. key,               hl.dsp.focus({ workspace = i }))
     hl.bind(mainMod .. " + SHIFT + " .. key,       hl.dsp.window.move({ workspace = i }))
     hl.bind(mainMod .. " + SHIFT + ALT + " .. key, hl.dsp.window.move({ workspace = i, follow = false }))
 end
 
--- Next, previous and last-used workspace
-hl.bind(mainMod .. " + Tab",         hl.dsp.focus({ workspace = "e+1" }))
-hl.bind(mainMod .. " + SHIFT + Tab", hl.dsp.focus({ workspace = "e-1" }))
+-- Next and previous workspace on the focused screen, and the last-used one
+hl.bind(mainMod .. " + Tab",         hl.dsp.focus({ workspace = "m+1" }))
+hl.bind(mainMod .. " + SHIFT + Tab", hl.dsp.focus({ workspace = "m-1" }))
 hl.bind(mainMod .. " + CTRL + Tab",  hl.dsp.focus({ workspace = "previous" }))
 
 -- Scratchpad
@@ -476,9 +530,9 @@ for i = 1, 5 do
     hl.bind(mainMod .. " + ALT + " .. i, hl.dsp.group.active({ index = i }))
 end
 
--- Scroll through existing workspaces with SUPER + scroll
-hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
-hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
+-- Scroll through the focused screen's workspaces with SUPER + scroll
+hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "m+1" }))
+hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "m-1" }))
 
 -- Move/resize windows with SUPER + left/right mouse button and dragging
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
@@ -550,10 +604,19 @@ hl.window_rule({
     float = true,
 })
 
--- Five fixed workspaces: kept alive while empty, so the bar always shows 1 to 5
--- in the same place instead of the list growing and shrinking.
-for i = 1, 5 do
-    hl.workspace_rule({ workspace = tostring(i), persistent = true })
+-- Each workspace belongs to one screen: odd numbers to the left, even to the
+-- right, so 1|2 and 3|4 sit side by side as pairs. Each bar lists only its own
+-- screen's workspaces. 1 to 4 are kept alive while empty, so both bars always
+-- show the same two in the same place; higher numbers appear on their screen
+-- while they hold windows. Each screen starts on its lowest workspace.
+local pinnedWorkspaces = 4
+for i = 1, numberedWorkspaces do
+    hl.workspace_rule({
+        workspace  = tostring(i),
+        monitor    = (i % 2 == 1) and leftScreen or rightScreen,
+        persistent = i <= pinnedWorkspaces,
+        default    = i <= 2,
+    })
 end
 
 -- Noctalia: Hyprland's layer animations glitch against the shell's own surfaces
