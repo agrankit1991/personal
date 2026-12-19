@@ -67,7 +67,7 @@ hl.config({
 -- Set programs that you use
 local terminal    = "ghostty"
 local fileManager = "thunar"
-local browser     = "com.ulaa.Ulaa.desktop"   -- desktop entry id; Ulaa is a Flatpak
+local browser     = "org.ladybird.Ladybird.desktop"   -- desktop entry id; Ladybird is a per-user Flatpak
 local editor      = "dev.zed.Zed.desktop"
 
 

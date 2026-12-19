@@ -89,7 +89,7 @@ fi
 #   - a snapshot, then the system upgrade, then everything else: the upgrade
 #     is the largest change of the run, and nothing may be installed from a
 #     package database older than the system (a partial upgrade);
-#   - apps before the desktop, which sets Ulaa as the default browser;
+#   - apps before the desktop, which sets Ladybird as the default browser;
 #   - the desktop before the login screen and the leftovers, which both ask
 #     whether Noctalia is running;
 #   - encrypted DNS last, because a resolver problem would stop every

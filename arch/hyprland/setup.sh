@@ -139,17 +139,18 @@ _install_hypr_default_apps() {
         video/x-msvideo video/mpeg audio/mpeg audio/flac audio/ogg audio/x-wav audio/mp4 \
         audio/aac audio/opus
 
-    # Ulaa is a Flatpak installed by the apps component. Its launcher entry
-    # lives in Flatpak's export directory, which the session only searches
-    # after the first reboot following Flatpak's install, hence the explicit
-    # XDG_DATA_DIRS: xdg-settings must be able to find the entry.
-    local flatpak_exports=/var/lib/flatpak/exports/share
-    if [ -e "$flatpak_exports/applications/com.ulaa.Ulaa.desktop" ]; then
+    # Ladybird is a per-user Flatpak installed by the apps component. Its
+    # launcher entry lives in the user's Flatpak export directory, which the
+    # session only searches after the first reboot following Flatpak's
+    # install, hence the explicit XDG_DATA_DIRS: xdg-settings must be able to
+    # find the entry.
+    local flatpak_exports="$HOME/.local/share/flatpak/exports/share"
+    if [ -e "$flatpak_exports/applications/org.ladybird.Ladybird.desktop" ]; then
         XDG_DATA_DIRS="$flatpak_exports:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}" \
-            xdg-settings set default-web-browser com.ulaa.Ulaa.desktop
-        log_success "Default browser: Ulaa"
+            xdg-settings set default-web-browser org.ladybird.Ladybird.desktop
+        log_success "Default browser: Ladybird"
     else
-        log_info "Ulaa is not installed; the default browser is left as it is"
+        log_info "Ladybird is not installed; the default browser is left as it is"
     fi
 }
 
