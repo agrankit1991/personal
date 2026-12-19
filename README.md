@@ -196,8 +196,7 @@ Settings window is saved to that state file, so it wins on that machine but
 is not in the repo until it is copied into `config/noctalia/config.toml`.
 
 Why each choice was made, including the dead ends, is recorded in
-`arch/hyprland/NOCTALIA_SETUP.md`. That file is kept out of the repository
-until private details in it have been removed.
+`arch/hyprland/NOCTALIA_SETUP.md`.
 
 Not automated, on purpose: NumLock *before disk decryption* (add `numlock`
 to `HOOKS` in `/etc/mkinitcpio.conf`, then `sudo mkinitcpio -P`), which
