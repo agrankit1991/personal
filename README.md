@@ -263,6 +263,12 @@ the matching `shift+insert=paste_from_clipboard` override in
 `paste_from_selection`, which pastes the mouse-highlight rather than what
 SUPER+C copied.
 
+COSMIC Terminal needs two bindings of its own, tracked in
+`com.system76.CosmicTerm/v1/shortcuts_custom`: Shift+Insert to paste the
+clipboard, for the same reason, and Ctrl+Insert to copy, which it leaves
+unbound. It never passes a bound key on to the running program, so SUPER+C
+does not reach Neovim's own Ctrl+Insert mapping there as it does in Ghostty.
+
 **External monitor brightness.** COSMIC's settings daemon has spoken DDC/CI
 since 1.0.14, so the brightness keys need no script — only `/dev/i2c-*`
 nodes the session can reach. `ddcutil` is installed for the

@@ -10,6 +10,9 @@
 -- lands on these maps. Without them SUPER+C does nothing here, because a
 -- Neovim visual selection is invisible to the terminal.
 --
+-- COSMIC Terminal has no such fallback: it keeps every key it has bound, so
+-- these maps never fire there and the selection is copied with "+y instead.
+--
 -- Paste needs no mapping: SUPER+V reaches Ghostty as Shift+Insert, which
 -- pastes as a bracketed paste, and Neovim inserts that literally rather than
 -- executing it as commands — so it behaves in normal mode too.

@@ -1,0 +1,14 @@
+{
+    (
+        modifiers: [
+            Ctrl,
+        ],
+        key: "Insert",
+    ): Copy,
+    (
+        modifiers: [
+            Shift,
+        ],
+        key: "Insert",
+    ): Paste,
+}

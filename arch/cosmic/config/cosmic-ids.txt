@@ -32,5 +32,7 @@ com.system76.CosmicSettings.Shortcuts
 # separators but not Nerd Font icon glyphs, so icons fell back to a
 # non-monospace font and misaligned starship's powerline segments — hence
 # the font_name override in here to JetBrainsMono Nerd Font Mono, matching
-# the family Ghostty already uses.
+# the family Ghostty already uses. shortcuts_custom binds Ctrl+Insert and
+# Shift+Insert to clipboard copy and paste, the keys keyd sends for SUPER+C
+# and SUPER+V.
 com.system76.CosmicTerm
