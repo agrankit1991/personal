@@ -231,9 +231,11 @@ edits the initramfs and only matters with an encrypted disk.
 
 ### COSMIC desktop setup
 
-`xdg-desktop-portal-gtk` (so GTK apps render correctly under COSMIC) and the
-cosmic-greeter NumLock config. COSMIC bundles its own file manager and media
-apps, so there's no GNOME-app-suite step here. `network-manager-applet` is
+`xdg-desktop-portal-gtk` (so GTK apps render correctly under COSMIC), NumLock
+on at the login screen and in the session, COSMIC Terminal as the default
+terminal and, if it is installed, Brave as the default browser. COSMIC
+bundles its own file manager and media apps, so there's no GNOME-app-suite
+step here. `network-manager-applet` is
 removed rather than installed — COSMIC has its own network applet, so the
 GTK one only adds a duplicate tray icon.
 

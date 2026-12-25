@@ -1,6 +1,7 @@
 #!/bin/bash
 # COSMIC desktop-specific setup: GTK portal (so GTK apps behave under
-# COSMIC) and the cosmic-greeter NumLock config. COSMIC bundles its own
+# COSMIC), NumLock, default apps, universal copy/paste, clipboard history,
+# monitor brightness and the tracked COSMIC settings. COSMIC bundles its own
 # file manager/media apps, so there's no GNOME-app-suite step here the way
 # there is for Hyprland.
 #
@@ -14,15 +15,8 @@ install_cosmic_component() {
     read_package_list "$repo_root/arch/packages/cosmic.txt"
     install_pkg "${PACKAGE_LIST[@]}"
 
-    log_info "Configuring COSMIC greeter NumLock..."
-    local greeter_dir="/var/lib/cosmic-greeter/.config/cosmic/com.system76.CosmicComp/v1"
-    sudo mkdir -p "$greeter_dir"
-    sudo tee "$greeter_dir/keyboard_config" > /dev/null <<'EOF'
-(
-numlock_state: BootOn,
-)
-EOF
-    log_success "COSMIC greeter NumLock enabled"
+    _configure_cosmic_numlock
+    _configure_cosmic_default_apps
 
     # COSMIC has a built-in network applet, so network-manager-applet only
     # adds a duplicate tray icon. Nothing here installs it — it arrives as a
@@ -147,4 +141,44 @@ EOF
     done
 
     log_success "COSMIC desktop setup complete"
+}
+
+# Turns NumLock on at the login screen and in the session. Each runs its own
+# compositor with its own config, so both have to be told. BootOn applies when
+# the compositor starts; the NumLock key still toggles it afterwards. Needs
+# sudo for the login screen's copy.
+_configure_cosmic_numlock() {
+    log_info "Configuring COSMIC NumLock..."
+    local compositor_dir=".config/cosmic/com.system76.CosmicComp/v1"
+    local keyboard_config='(
+    numlock_state: BootOn,
+)'
+
+    local greeter_dir="/var/lib/cosmic-greeter/$compositor_dir"
+    sudo mkdir -p "$greeter_dir"
+    printf '%s' "$keyboard_config" | sudo tee "$greeter_dir/keyboard_config" > /dev/null
+
+    mkdir -p "$HOME/$compositor_dir"
+    printf '%s' "$keyboard_config" > "$HOME/$compositor_dir/keyboard_config"
+    log_success "NumLock on at the login screen and in the session"
+}
+
+# Makes COSMIC Terminal the terminal COSMIC Files opens and Brave the browser
+# for links and web pages. Brave comes from the optional apps component, so
+# without it the browser is left alone. Writes ~/.config/mimeapps.list; an
+# entry in ~/.config/cosmic-mimeapps.list wins over it inside COSMIC.
+_configure_cosmic_default_apps() {
+    log_info "Configuring default apps..."
+    xdg-mime default com.system76.CosmicTerm.desktop x-scheme-handler/terminal
+    log_success "Default terminal: COSMIC Terminal"
+
+    if [ -e /usr/share/applications/brave-browser.desktop ]; then
+        xdg-mime default brave-browser.desktop \
+            text/html application/xhtml+xml \
+            x-scheme-handler/http x-scheme-handler/https \
+            x-scheme-handler/about x-scheme-handler/unknown
+        log_success "Default browser: Brave"
+    else
+        log_info "Brave is not installed; the default browser is left as it is"
+    fi
 }
