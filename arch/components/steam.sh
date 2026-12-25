@@ -10,7 +10,8 @@
 # The library disk is identified at run time (by the label "games", or by a
 # UUID the user types), because a disk's UUID belongs to one machine.
 #
-# Depends on: shared/lib/{log,backup,packages,prompt}.sh, arch/lib/pacman.sh.
+# Depends on: shared/lib/{log,backup,packages,prompt}.sh,
+# arch/lib/{pacman,fstab}.sh.
 
 install_steam_component() {
     log_section "Steam"
@@ -61,7 +62,7 @@ _enable_multilib() {
 # Adds an /etc/fstab entry mounting the Steam library disk at ~/games.
 _mount_games_disk() {
     local mount_point="$HOME/games"
-    if findmnt --fstab --noheadings --mountpoint "$mount_point" >/dev/null 2>&1; then
+    if has_fstab_entry "$mount_point"; then
         log_success "$mount_point already has an /etc/fstab entry"
         return 0
     fi
@@ -83,35 +84,5 @@ _mount_games_disk() {
         return 0
     fi
 
-    local fstype fsck_pass=0
-    fstype="$(lsblk -no FSTYPE "/dev/disk/by-uuid/$uuid")"
-    if [[ "$fstype" == ext* ]]; then
-        fsck_pass=2
-    fi
-
-    mkdir -p "$mount_point"
-    backup_root_file /etc/fstab
-    # A separate copy for this one edit: .before-setup holds the pristine
-    # file, which is the wrong thing to roll back to if fstab was edited by
-    # hand in between.
-    sudo cp -p /etc/fstab /etc/fstab.rollback
-    # nofail and the short device timeout: without them a missing or dead
-    # disk drops the boot into an emergency shell.
-    printf '\n# Steam library disk. nofail: boot continues if the disk is absent.\nUUID=%s\t%s\t%s\trw,noatime,nofail,x-systemd.device-timeout=10s\t0 %s\n' \
-        "$uuid" "$mount_point" "$fstype" "$fsck_pass" | sudo tee -a /etc/fstab >/dev/null
-
-    if sudo findmnt --verify >/dev/null 2>&1; then
-        sudo rm -f /etc/fstab.rollback
-    else
-        sudo mv -f /etc/fstab.rollback /etc/fstab
-        log_warn "The new /etc/fstab entry failed 'findmnt --verify' and was taken out again"
-        return 0
-    fi
-
-    sudo systemctl daemon-reload
-    if sudo mount "$mount_point"; then
-        log_success "Mounted the Steam library disk at $mount_point"
-    else
-        log_warn "The entry is in /etc/fstab but mounting failed now; check 'journalctl -b' after a reboot"
-    fi
+    mount_disk_at_boot "$uuid" "$mount_point" "Steam library disk"
 }
