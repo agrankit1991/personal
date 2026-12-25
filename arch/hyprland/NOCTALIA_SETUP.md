@@ -623,6 +623,8 @@ Decision (2026-11-24): the owner chose to link the flags file before Brave's fir
 
 **Verified:** `bash -n` passes for every script including the COSMIC and KDE installers that share the components. A full dry run on this machine, with `sudo` and `paru` replaced by recorders and the git component deselected, went through all twelve parts and exited 0 with every step reporting "already done". The recorded privileged commands were: `pacman -Syu`, `pacman -S --needed` and `pacman -D --asexplicit` per list, the three `ufw` defaults and `systemctl enable --now ufw`, and one rewrite of `/var/lib/noctalia-greeter/greeter.toml`. Afterwards the default apps, Thunar settings, launcher overrides, Hyprland and Noctalia were unchanged.
 
+**Menu ticks fixed (2026-12-25):** `gum` splits `--selected` at commas, so the seven entries whose labels contain one (the desktop itself among them) started unticked. `checkbox_menu` in `shared/lib/prompt.sh` escapes them. Checked with `gum` 2.0.2 by pressing only Enter: all 13 entries come back.
+
 **Not verified, and it matters:**
 
 - The script has never run with real `sudo`. On this machine the first real run will rewrite `greeter.toml` once (same settings, with comments).

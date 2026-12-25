@@ -70,8 +70,11 @@ checkbox_menu() {
 
     if command -v gum >/dev/null 2>&1; then
         local preselected="" i chosen line
+        # gum splits --selected at commas and then compares whole labels, so
+        # a comma inside a label must be escaped or that entry starts unticked.
+        local escaped_comma='\,'
         for i in "${!labels[@]}"; do
-            [ "${defaults[$i]}" = "on" ] && preselected+="${labels[$i]},"
+            [ "${defaults[$i]}" = "on" ] && preselected+="${labels[$i]//,/$escaped_comma},"
         done
         # `|| true`: under `set -e`, a failing command substitution (e.g. the
         # user hits Esc/Ctrl+C with nothing chosen) would otherwise abort the
