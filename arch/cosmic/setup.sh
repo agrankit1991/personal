@@ -62,8 +62,12 @@ v = S-insert
 [meta+shift]
 v = M-S-v
 EOF
-    sudo systemctl enable --now keyd.service
-    sudo keyd reload
+    sudo systemctl enable keyd.service
+    # restart, not `keyd reload`: keyd 2.6.0 segfaulted 5 seconds after a
+    # reload here (seen once, cause not confirmed), which leaves SUPER+C and
+    # SUPER+V dead. A restart loads the config above whether or not the daemon
+    # is already running.
+    sudo systemctl restart keyd.service
     log_success "SUPER+C / SUPER+V bound to copy/paste"
 
     # Clipboard history: cliphist records every clipboard change, fuzzel
