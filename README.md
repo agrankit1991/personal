@@ -5,8 +5,8 @@ Personal Arch Linux (COSMIC / KDE Plasma / Hyprland) and macOS setup automation.
 Every OS/desktop gets **one TUI install script**. Each presents a checkbox
 menu (via [`gum`](https://github.com/charmbracelet/gum), falling back to
 plain `y/n` prompts if `gum` isn't installed) of installable components. Only
-the script's own desktop setup (plus, on Arch, disk utility support) is
-pre-selected — everything else is opt-in, so running the KDE script only
+the script's own desktop setup (plus, on Arch, disk utility support and the
+code disk) is pre-selected — everything else is opt-in, so running the KDE script only
 installs KDE Plasma unless you ask for more.
 
 ## Structure
@@ -21,8 +21,9 @@ shared/           # Single source of truth for everything cross-platform
 
 arch/              # Arch Linux
   lib/pacman.sh     # pacman / paru (AUR) / flatpak wrappers
+  lib/fstab.sh      # guarded /etc/fstab entries for data disks
   packages/         # Arch-specific package/AUR/flatpak lists (see below)
-  components/       # terminal, dev-tools, postgres, apps, disk-utility,
+  components/       # code-disk, terminal, dev-tools, postgres, apps, disk-utility,
                      # power-profiles, snapshots, steam, firewall, encrypted-dns
   ARCH_INSTALL.md   # base Arch install (disk partitioning, bootloader, BTRFS) —
                      # reference only, deliberately NOT a script (see below)
@@ -84,6 +85,28 @@ ourselves), and system changes such as the login manager's config or an
 `/etc/fstab` entry are only written when they are not already there, after
 the original file has been kept once as `<name>.before-setup`.
 
+### A disk of its own for `~/code`
+
+Projects can live on a separate disk, so that reinstalling the system leaves
+them alone. The disk is recognised by its file system label, `code`; keep it
+out of the Arch installer's disk selection. This repo is on it as well
+(`~/code/personal`), so on the fresh system mount it once by hand and start
+the installer from there:
+
+```bash
+mkdir -p ~/code
+sudo mount /dev/disk/by-label/code ~/code
+~/code/personal/arch/<desktop>/install.sh     # hyprland or cosmic
+```
+
+The installer's first step, **Code disk**, then makes the mount permanent.
+
+To prepare a new disk (this erases the partition):
+`sudo mkfs.ext4 -L code -E root_owner=$(id -u):$(id -g) /dev/<partition>`.
+
+Two limits: snapper's snapshots of `/home` do not reach into another disk,
+and one disk is not a backup.
+
 ### Config files are symlinked
 
 Configs are **symlinked** out of this repo rather than copied into place, so
@@ -119,6 +142,10 @@ committing rather than assuming the comment blocks came through intact.
 
 ### Components (per script)
 
+- **Code disk** *(Hyprland and COSMIC installers, on by default)* - mounts
+  the disk labelled `code` at `~/code` through `/etc/fstab`, with `nofail` so
+  that a missing disk does not stop the boot. Does nothing on a machine
+  without such a disk, and leaves a `~/code` that already holds files alone.
 - **Terminal environment** — zsh + Oh My Zsh (+ 4 plugins), Starship prompt,
   modern CLI tools (ripgrep, fd, bat, eza, zoxide, fzf, btop, ...), Ghostty
   (the terminal emulator the shared `config/ghostty` dotfile configures —

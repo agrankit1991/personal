@@ -5,9 +5,10 @@
 #   ./arch/hyprland/install.sh
 #
 # Starting point: Arch installed with archinstall's Hyprland profile (btrfs
-# with snapper, NetworkManager, PipeWire, the GPU driver), this repo cloned,
-# and a terminal in any session. What it leaves: the desktop described in
-# NOCTALIA_SETUP.md beside this file.
+# with snapper, NetworkManager, PipeWire, the GPU driver), this repo in place
+# (cloned, or on a code disk mounted at ~/code, see
+# arch/components/code-disk.sh), and a terminal in any session. What it
+# leaves: the desktop described in NOCTALIA_SETUP.md beside this file.
 #
 # Run it twice on a fresh machine:
 #   1. from the profile's default session. Installs everything, links the
@@ -43,6 +44,7 @@ source "$REPO_ROOT/shared/install-mise.sh"
 source "$REPO_ROOT/shared/install-starship.sh"
 source "$REPO_ROOT/shared/install-lazyvim.sh"
 source "$REPO_ROOT/shared/install-git.sh"
+source "$REPO_ROOT/arch/components/code-disk.sh"
 source "$REPO_ROOT/arch/components/snapshots.sh"
 source "$REPO_ROOT/arch/components/terminal.sh"
 source "$REPO_ROOT/arch/components/dev-tools.sh"
@@ -68,6 +70,7 @@ if ! command -v gum >/dev/null 2>&1; then
 fi
 
 checkbox_menu "Select components to install" \
+    "code-disk|Code disk at ~/code (skipped if no disk is labelled 'code')|on" \
     "snapshots|Snapshots around every package change (snap-pac)|on" \
     "terminal|Terminal environment (zsh, starship, CLI tools, neovim)|on" \
     "git|Git and SSH configuration (asks for a key passphrase if there is no key)|on" \
@@ -87,6 +90,8 @@ if [ "${#MENU_RESULT[@]}" -eq 0 ]; then
 fi
 
 # Order is deliberate:
+#   - the code disk first: this repo lives on it, and every config link made
+#     below points into it;
 #   - a snapshot, then the system upgrade, then everything else: the upgrade
 #     is the largest change of the run, and nothing may be installed from a
 #     package database older than the system (a partial upgrade);
@@ -95,6 +100,7 @@ fi
 #     whether Noctalia is running;
 #   - encrypted DNS last, because a resolver problem would stop every
 #     download after it.
+menu_has code-disk      && mount_code_disk_component
 menu_has snapshots      && snapshot_before_upgrade
 sync_pacman
 ensure_paru

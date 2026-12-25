@@ -11,10 +11,10 @@
 >   - *`hyprpolkitagent` was installed as a stopgap and later removed* once Noctalia's own agent was on. A script should never install it.
 >   - *Starship's upstream installer needs `sudo`* (it writes to `/usr/local/bin`), so the pacman package was chosen instead.
 >   - *`pacman -Rns` on the installer's extras would have removed `openssh` and `wl-clipboard`,* which were only installed as dependencies of the network applet and hyprlauncher. They are marked explicitly installed first (step 6).
-> - **Status** - Steps 1-41 are done on the machine (the later steps are not in numerical order in the text). The login manager is greetd with Noctalia's greeter, and SDDM has been removed. Step 9 (Nautilus) was superseded by step 10 (Thunar). The machine is at 804 packages. **The setup script exists since 2026-11-24** (step 39): `arch/hyprland/install.sh` with the components it calls, and the live config files are tracked under `arch/hyprland/config/` and linked into `~/.config`. It has been dry-run on this machine with `sudo` replaced by a recorder; it has NOT been run for real, and its fresh-install path has never been run at all. This record is now the history of why each choice was made; where a step's commands and the script differ, the script is current. Section "Not decided yet" lists what is still open.
+> - **Status** - Steps 1-41 are done on the machine (the later steps are not in numerical order in the text). Step 42 (the code disk) is in the installers but was only tested with stand-ins for `sudo`, not on a fresh system. The login manager is greetd with Noctalia's greeter, and SDDM has been removed. Step 9 (Nautilus) was superseded by step 10 (Thunar). The machine is at 804 packages. **The setup script exists since 2026-11-24** (step 39): `arch/hyprland/install.sh` with the components it calls, and the live config files are tracked under `arch/hyprland/config/` and linked into `~/.config`. It has been dry-run on this machine with `sudo` replaced by a recorder; it has NOT been run for real, and its fresh-install path has never been run at all. This record is now the history of why each choice was made; where a step's commands and the script differ, the script is current. Section "Not decided yet" lists what is still open.
 > - **Public repository: keep private details out of this record.** This repository is public on GitHub. This record was kept untracked from 2026-11-22, at the owner's decision, because it held the home network addresses, private project and repository names, and database figures. On 2026-12-19 the owner had it scrubbed and committed: those details were replaced with general wording before the first commit, so no unscrubbed copy is in git. Kept on purpose: the username `ankit` in paths (already public through the GitHub account and commit author), the description of this machine's security setup, and the two monitor serial numbers (published with step 40, which the owner accepted). The branch `noctalia-setup` has been on GitHub since at least 2026-12-13 (the local reflog of `origin/noctalia-setup`). As of 2026-11-24 it held seven commits on top of `master`: the oh-my-zsh and install-git fixes, the zsh exports, the Noctalia-generated Ghostty and Fastfetch theme files, Zed's theme, the tracked desktop config files, and the installer rewrite (step 39); those were checked for the network range, coordinates, account name and project names before committing and contain none. When adding to this record, leave out addresses, coordinates, account details and private project or repository names.
 > - **Working notes** - Dry-run every removal with `pacman -Rs --print <packages>` before running it. `hyprctl configerrors` shows config problems after a save (Hyprland reloads on save). `hyprctl binds` does not print the command text of Lua-defined binds, only an internal id. Noctalia's log is `~/.cache/noctalia/noctalia.log` and is written with a delay of several seconds, so a line missing right after a restart proves nothing (the polkit agent's registration line was "missing" twice this way); wait about 15 seconds before reading it. `noctalia msg --help` lists every IPC command and `noctalia config export full` prints every setting with its default. `cp` and `rm` are aliased to `cp -i` and `rm -i` in this shell; in a non-interactive run the prompt reads no answer and the command skips every file while exiting 0, so write files another way and delete with `command rm`. Before any live `hyprctl dispatch` test, read `hyprctl clients -j` again: a fullscreen game may have started since the last look (step 40).
-> - **Last updated** - 2026-12-20
+> - **Last updated** - 2026-12-25
 
 ## Steps, in script order
 
@@ -29,6 +29,30 @@ bash /run/media/ankit/500GBHDD/os-migration/restore.sh workspace
 Why: brings back `~/code` (including this repo), `~/.claude` and `~/Documents`. Run it with Claude Code closed, because it replaces `~/.claude.json` and `~/.claude/settings.json`. Details are in that folder's `README.md`.
 
 Script note: this is a precondition of the setup script, not part of it, since the script lives inside what gets restored.
+
+### 42. A disk of its own for `~/code` (2026-12-25)
+
+```bash
+# once, on the old system: erases the partition
+sudo mkfs.ext4 -L code -E root_owner=1000:1000 /dev/disk/by-label/games
+# on the fresh system, before the installer, which is on this disk
+mkdir -p ~/code
+sudo mount /dev/disk/by-label/code ~/code
+~/code/personal/arch/<desktop>/install.sh
+```
+
+Why: the owner wants the projects to survive a reinstall without restoring them from a backup. The 250 GB SSD that held the Steam library (step 32) was given to them, and its games were given up.
+
+Script: `arch/components/code-disk.sh`, the first entry in the Hyprland and COSMIC menus. It looks the disk up by the label `code` and writes the `/etc/fstab` line with the same options as step 32. The guarded edit (one pristine copy, `findmnt --verify`, undo on failure) moved from `steam.sh` to `arch/lib/fstab.sh`, which both use.
+
+Details that are easy to get wrong:
+
+- A mount at `~/code` itself, not a symlink to another mount point: the config links and the git worktrees hold absolute paths.
+- The installer must be started from `~/code`, not from a temporary mount such as `/mnt`, for the same reason.
+- `mkfs` refuses with "apparently in use by the system" while Steam runs, even after `umount`: Steam keeps its own mount namespace. `steam -shutdown` first.
+- Snapper's hourly snapshots of `/home` do not include another disk.
+
+Verified in a private namespace with a temporary `/etc`: a fresh system, a second run, files already in `~/code`, the disk already mounted by hand, another disk mounted there, a rejected entry being undone, no such disk, and the games disk through the shared helper. Not verified: a run with real `sudo` and a reboot.
 
 ### 2. Terminal environment
 
@@ -846,6 +870,8 @@ numlock_by_default = true,
 Two places because they are two programs: SDDM sets it on the login screen, Hyprland for the session that follows. `hyprctl getoption input:numlock_by_default` reports `true`; the SDDM half can only be confirmed at the next boot or logout. Not done, and deliberately manual per this repo's README: NumLock in the initramfs (the `numlock` mkinitcpio hook), which only matters when something is typed before the login screen, such as a disk passphrase; this machine has none. If the login manager is ever changed, the greeter needs its own setting (`[keyboard].numlock` for noctalia-greeter).
 
 ### 32. Steam, multilib, and the games SSD at ~/games
+
+**The disk part is superseded (2026-12-25):** this SSD now holds `~/code` (step 42), so no disk is labelled `games` any more. The Steam component then lists the disks and asks for a UUID; press Enter to skip.
 
 ```bash
 # the 250 GB SSD (ext4, label "games") mounted permanently at ~/games
