@@ -51,6 +51,10 @@
     },
     "claude-fable-5-2": {
       "effortLevel": "high"
+    },
+    "claude-opus-5-6": {
+      "effortLevel": "xhigh",
+      "autoCompactWindow": 1000000
     }
   },
   "timeFormat": "auto",
